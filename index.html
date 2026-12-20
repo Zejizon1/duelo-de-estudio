@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duelo de Estudio — Juega en vivo con un amigo</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="questions.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; padding: 16px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 28px; text-align: center; margin: 12px 0 4px; }
+  .sub { text-align: center; color: #94a3b8; font-size: 16px; margin-bottom: 20px; }
+  .card { background: #1e293b; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+  label { display: block; font-size: 15px; color: #cbd5e1; margin: 12px 0 6px; }
+  input, select { width: 100%; font-size: 19px; padding: 13px; border-radius: 10px; border: 2px solid #334155; background: #0f172a; color: #f1f5f9; }
+  button { width: 100%; font-size: 19px; font-weight: 700; padding: 15px; border-radius: 12px; border: none; cursor: pointer; margin-top: 12px; background: #2563eb; color: #fff; }
+  button.green { background: #16a34a; }
+  button.ghost { background: #334155; }
+  button:disabled { opacity: .45; }
+  .code { font-size: 44px; font-weight: 800; letter-spacing: 6px; text-align: center; color: #facc15; margin: 8px 0; }
+  .hidden { display: none !important; }
+  .scorebar { display: flex; gap: 10px; margin-bottom: 14px; }
+  .score { flex: 1; background: #1e293b; border-radius: 12px; padding: 12px; text-align: center; }
+  .score .nm { font-size: 15px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .score .pt { font-size: 30px; font-weight: 800; }
+  .me { outline: 2px solid #2563eb; }
+  .qtext { font-size: 21px; line-height: 1.55; white-space: pre-line; background: #0f172a; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+  .topic { display: inline-block; background: #7c3aed; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .opt { background: #334155; text-align: left; font-weight: 600; }
+  .opt.sel { background: #2563eb; }
+  .opt.good { background: #16a34a !important; }
+  .opt.bad { background: #dc2626 !important; }
+  .timer { font-size: 17px; text-align: center; color: #facc15; font-weight: 700; margin-bottom: 10px; }
+  .why { font-size: 17px; line-height: 1.55; }
+  .why b { color: #4ade80; }
+  .tip { background: #422006; border-radius: 10px; padding: 12px; font-size: 16px; margin-top: 12px; line-height: 1.5; }
+  .tech { background: #0f172a; border-radius: 10px; padding: 12px; font-size: 16px; margin-top: 12px; white-space: pre-line; line-height: 1.6; }
+  .status { text-align: center; font-size: 17px; color: #cbd5e1; padding: 10px; line-height: 1.5; }
+  .banner { background: #7f1d1d; border-radius: 12px; padding: 14px; font-size: 17px; text-align: center; margin-bottom: 14px; line-height: 1.5; }
+  .banner.info { background: #1e3a5f; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { flex: 1 1 30%; background: #334155; font-size: 16px; padding: 12px 6px; margin-top: 0; }
+  .chip.sel { background: #7c3aed; }
+  .big { font-size: 24px; text-align: center; font-weight: 800; margin: 10px 0; line-height: 1.4; }
+  a.wa { display: block; text-align: center; background: #16a34a; color: #fff; font-size: 18px; font-weight: 700; padding: 14px; border-radius: 12px; margin-top: 12px; text-decoration: none; }
+  .small { font-size: 14px; color: #94a3b8; text-align: center; margin-top: 10px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⚔️ Duelo de Estudio</h1>
+  <p class="sub">Compite o coopera en vivo con un amigo · EXANI-II y UNAM</p>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <!-- INICIO -->
+  <div id="scr-home" class="card">
+    <label>Tu nombre</label>
+    <input id="inp-name" maxlength="20" placeholder="Ej. Jonathan">
+    <button class="green" id="btn-create">🏠 Crear sala nueva</button>
+    <label>…o únete con el código de tu amigo</label>
+    <input id="inp-code" maxlength="5" placeholder="Código de 5 letras" style="text-transform:uppercase">
+    <button id="btn-join">🔗 Unirme a la sala</button>
+    <p class="small">Gratis, sin cuentas. Cada quien desde su celular, donde esté.</p>
+  </div>
+
+  <!-- SALA DE ESPERA -->
+  <div id="scr-lobby" class="card hidden">
+    <p class="status">Código de la sala:</p>
+    <div class="code" id="lobby-code">·····</div>
+    <a class="wa hidden" id="wa-link" target="_blank" rel="noopener">📲 Compartir por WhatsApp</a>
+    <p class="status" id="lobby-status">Esperando a que entre tu amigo…</p>
+    <div id="host-panel" class="hidden">
+      <label>Tema de la ronda (o elige «De todo un poco»)</label>
+      <div class="chips" id="topic-chips"></div>
+      <label>Modo</label>
+      <div class="chips">
+        <button class="chip sel" data-mode="duelo">⚔️ Duelo 1 vs 1</button>
+        <button class="chip" data-mode="coop">🤝 Cooperativo</button>
+      </div>
+      <button class="green" id="btn-start" disabled>▶️ Iniciar ronda (8 preguntas)</button>
+      <p class="small">Duelo: mismos ejercicios, puntos por acierto + rapidez.<br>Cooperativo: se turnan para responder y suman como equipo contra la meta.</p>
+    </div>
+    <p class="status hidden" id="guest-wait">El anfitrión elige tema y modo… 🎲</p>
+  </div>
+
+  <!-- JUEGO -->
+  <div id="scr-game" class="hidden">
+    <div class="scorebar">
+      <div class="score" id="sc-a"><div class="nm" id="nm-a">—</div><div class="pt" id="pt-a">0</div></div>
+      <div class="score" id="sc-b"><div class="nm" id="nm-b">—</div><div class="pt" id="pt-b">0</div></div>
+    </div>
+    <div class="card">
+      <span class="topic" id="q-topic">Tema</span>
+      <div class="timer" id="q-timer"></div>
+      <div class="qtext" id="q-text"></div>
+      <div id="q-opts"></div>
+      <p class="status" id="q-status"></p>
+      <div id="q-reveal" class="hidden">
+        <p class="why" id="q-why"></p>
+        <div class="tech hidden" id="q-slow"></div>
+        <div class="tech hidden" id="q-fast"></div>
+        <div class="tip" id="q-tip"></div>
+        <button class="green hidden" id="btn-next">Siguiente ➡️</button>
+        <p class="status hidden" id="wait-next">Esperando a que el anfitrión continúe…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIN -->
+  <div id="scr-end" class="card hidden">
+    <div class="big" id="end-title">Fin de la ronda</div>
+    <p class="status" id="end-detail"></p>
+    <label>🎯 Ponle un reto a tu amigo: elige el tema de la revancha</label>
+    <div class="chips" id="end-topics"></div>
+    <button class="green" id="btn-rematch" disabled>🔁 Jugar revancha</button>
+    <p class="status hidden" id="end-wait">Tu amigo está eligiendo… o pídele que inicie la revancha.</p>
+    <button class="ghost" id="btn-home">Salir al inicio</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const PREFIX = "dueloestudio-";
+const TOPICS = ["De todo un poco","Matemáticas","Física","Química","Español y ortografía","Comprensión lectora y literatura","Inglés"];
+const ROUND_Q = 8, QTIME = 30;
+const $ = id => document.getElementById(id);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+function makeCode(){ const ch="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s=""; for(let i=0;i<5;i++) s+=ch[Math.floor(Math.random()*ch.length)]; return s; }
+
+let role = null;            // 'host' | 'guest'
+let peer = null, conn = null;
+let myName = "", peerName = "";
+let selTopic = "De todo un poco", selMode = "duelo";
+let rematchTopic = null;
+
+/* ---------- Estado del anfitrión (autoridad) ---------- */
+let H = null; // {set, i, scores:{host,guest}, answers:{}, timer, mode, topic, startedAt}
+function hostNewGame(topic, mode){
+  const pool = topic==="De todo un poco" ? BANK : BANK.filter(q=>q.t===topic);
+  H = { set: shuffle(pool).slice(0, Math.min(ROUND_Q, pool.length)), i:0, mode, topic,
+        scores:{host:0, guest:0}, answers:{}, timer:null, answerer:0 };
+  send({type:"start", mode, topic, total:H.set.length, names:{host:myName, guest:peerName}, scores:H.scores});
+  hostSendQuestion();
+}
+function hostSendQuestion(){
+  const q = H.set[H.i]; H.answers = {}; H.startedAt = Date.now();
+  send({type:"q", i:H.i, total:H.set.length, topic:q.t, q:q.q, opts:q.o, mode:H.mode, answerer:H.answerer});
+  clearTimeout(H.timer);
+  H.timer = setTimeout(()=>hostReveal(), QTIME*1000);
+}
+function hostOnAnswer(who, choice){
+  if(!H || H.answers[who]!==undefined) return;
+  H.answers[who] = {choice, ms: Date.now()-H.startedAt};
+  if(H.mode==="duelo"){ if(H.answers.host && H.answers.guest) hostReveal(); }
+  else { hostReveal(); } // coop: responde solo el del turno
+}
+function hostReveal(){
+  if(!H) return; clearTimeout(H.timer);
+  const q = H.set[H.i];
+  const grade = (who) => { const a=H.answers[who]; if(!a) return 0;
+    if(a.choice!==q.c) return 0;
+    return H.mode==="duelo" ? 100 + Math.max(0, Math.round(50*(1 - a.ms/(QTIME*1000)))) : 100; };
+  let gained = {host:0, guest:0};
+  if(H.mode==="duelo"){ gained.host=grade("host"); gained.guest=grade("guest"); }
+  else { const who = H.answerer===0 ? "host":"guest"; gained[who]=grade(who); }
+  H.scores.host += gained.host; H.scores.guest += gained.guest;
+  send({type:"reveal", i:H.i, correct:q.c, why:q.why, tip:q.tip, slow:q.slow||null, fast:q.fast||null,
+        answers:{host:H.answers.host?H.answers.host.choice:-1, guest:H.answers.guest?H.answers.guest.choice:-1},
+        gained, scores:H.scores});
+  renderReveal(q, H.answers[role]?H.answers[role].choice:-1, H.answers[role==="host"?"guest":"host"]?H.answers[role==="host"?"guest":"host"].choice:-1, gained, H.scores);
+  H.answerer = 1 - H.answerer;
+}
+function hostNext(){
+  if(!H) return;
+  H.i++;
+  if(H.i >= H.set.length){
+    let winner = null;
+    if(H.mode==="duelo") winner = H.scores.host===H.scores.guest ? "empate" : (H.scores.host>H.scores.guest ? "host":"guest");
+    send({type:"end", mode:H.mode, scores:H.scores, winner, names:{host:myName, guest:peerName}, total:H.set.length});
+    renderEnd(H.mode, H.scores, winner, {host:myName, guest:peerName}, H.set.length);
+    H = null;
+  } else hostSendQuestion();
+}
+
+/* ---------- Red (PeerJS, broker público gratuito) ---------- */
+function banner(msg, info){
+  const b=$("banner"); if(!msg){ b.classList.add("hidden"); return; }
+  b.textContent = msg; b.className = "banner" + (info?" info":""); 
+}
+function send(obj){ if(conn && conn.open) conn.send(obj); }
+function wireConnection(c){
+  conn = c;
+  conn.on("data", onData);
+  conn.on("close", ()=> banner("⚠️ Tu compañero se desconectó. Recarga la página para crear o unirte a una sala nueva."));
+  conn.on("error", ()=> banner("⚠️ Hubo un problema de conexión. Revisa tu internet e inténtalo de nuevo."));
+}
+function onData(d){
+  if(role==="host"){
+    if(d.type==="join"){ peerName = d.name; $("lobby-status").textContent = "✅ " + peerName + " entró a la sala. ¡A jugar!"; $("btn-start").disabled=false;
+      send({type:"welcome", name:myName}); renderNames(myName, peerName); }
+    if(d.type==="ans") hostOnAnswer("guest", d.choice);
+    if(d.type==="next" && H) hostNext();
+    if(d.type==="rematch") hostNewGame(d.topic, selMode);
+    if(d.type==="propose"){ rematchTopic = d.topic; $("btn-rematch").disabled=false; banner("🎯 Tu amigo propone revancha de: " + d.topic + ". Toca «Jugar revancha» para aceptarla.", true); }
+  } else {
+    if(d.type==="welcome"){ peerName = d.name; $("lobby-status").textContent = "✅ Conectado con " + peerName + ". Esperando que inicie la ronda…"; }
+    if(d.type==="start"){ renderNames(d.names.guest, d.names.host); show("scr-game"); }
+    if(d.type==="q") renderQuestion(d);
+    if(d.type==="reveal") renderReveal(Hset[d.i], d.answers.guest, d.answers.host, d.gained, d.scores, d);
+    if(d.type==="end") renderEnd(d.mode, d.scores, d.winner, d.names, d.total);
+  }
+}
+
+/* ---------- Pantallas ---------- */
+function show(id){ ["scr-home","scr-lobby","scr-game","scr-end"].forEach(s=>$(s).classList.toggle("hidden", s!==id)); window.scrollTo(0,0); }
+let Hset = []; // copia local de preguntas en el invitado (solo para saber su índice al revelar)
+function renderNames(mine, theirs){
+  // A = yo, B = compañero (en duelo); en coop B muestra "Equipo"
+  $("nm-a").textContent = mine + " (tú)"; $("nm-b").textContent = theirs;
+  $("sc-a").classList.add("me");
+}
+function renderQuestion(d){
+  show("scr-game");
+  if(role==="guest"){ Hset[d.i] = {dummy:true}; }
+  $("q-topic").textContent = d.topic + " · Pregunta " + (d.i+1) + " de " + d.total;
+  $("q-text").textContent = d.q;
+  $("q-reveal").classList.add("hidden");
+  const box = $("q-opts"); box.innerHTML = "";
+  const myTurn = d.mode==="duelo" || (d.mode==="coop" && ((role==="host"&&d.answerer===0)||(role==="guest"&&d.answerer===1)));
+  $("q-status").textContent = d.mode==="coop" ? (myTurn ? "🤝 Cooperativo: te toca responder a ti. ¡Tu amigo te puede ayudar en voz alta!" : "🤝 Cooperativo: le toca a tu compañero. Ayúdalo en voz alta 📣") : "";
+  d.opts.forEach((txt, idx)=>{
+    const b=document.createElement("button"); b.className="opt"; b.textContent=txt; b.disabled=!myTurn;
+    b.onclick=()=>{ [...box.children].forEach(x=>x.disabled=true); b.classList.add("sel");
+      $("q-status").textContent="Respuesta enviada. Esperando… ⏳";
+      if(role==="host") hostOnAnswer("host", idx); else send({type:"ans", choice:idx}); };
+    box.appendChild(b);
+  });
+  let left = QTIME; $("q-timer").textContent = "⏱️ " + left + " s";
+  clearInterval(renderQuestion._t);
+  renderQuestion._t = setInterval(()=>{ left--; if(left<0){ clearInterval(renderQuestion._t); $("q-timer").textContent=""; } else $("q-timer").textContent="⏱️ "+left+" s"; },1000);
+}
+function renderReveal(q, myChoice, theirChoice, gained, scores, d){
+  clearInterval(renderQuestion._t); $("q-timer").textContent="";
+  if(role==="guest" && d){ q = { c:d.correct, why:d.why, tip:d.tip, slow:d.slow, fast:d.fast }; }
+  const box=$("q-opts");
+  [...box.children].forEach((b,idx)=>{ b.disabled=true; if(idx===q.c) b.classList.add("good"); });
+  if(myChoice>=0 && myChoice!==q.c && box.children[myChoice]) box.children[myChoice].classList.add("bad");
+  $("pt-a").textContent = role==="host" ? scores.host : scores.guest;
+  $("pt-b").textContent = role==="host" ? scores.guest : scores.host;
+  const mine = role==="host" ? gained.host : gained.guest;
+  $("q-status").textContent = myChoice===q.c ? "✅ ¡Correcta! +" + mine + " pts" : (myChoice===-1 ? "⌛ No respondiste a tiempo." : "❌ Esa no era. Revisa por qué 👇");
+  $("q-why").innerHTML = "<b>Por qué:</b> " + q.why;
+  if(q.slow){ $("q-slow").textContent = "🐢 Técnica lenta (todo el proceso):\n" + q.slow; $("q-slow").classList.remove("hidden"); } else $("q-slow").classList.add("hidden");
+  if(q.fast){ $("q-fast").textContent = "⚡ Técnica rápida (atajo de examen):\n" + q.fast; $("q-fast").classList.remove("hidden"); } else $("q-fast").classList.add("hidden");
+  $("q-tip").textContent = "💡 " + q.tip;
+  $("q-reveal").classList.remove("hidden");
+  if(role==="host"){ $("btn-next").classList.remove("hidden"); $("wait-next").classList.add("hidden"); }
+  else { $("btn-next").classList.add("hidden"); $("wait-next").classList.remove("hidden"); }
+}
+function renderEnd(mode, scores, winner, names, total){
+  show("scr-end");
+  const myScore = role==="host" ? scores.host : scores.guest;
+  const theirScore = role==="host" ? scores.guest : scores.host;
+  if(mode==="duelo"){
+    $("end-title").textContent = winner==="empate" ? "🤝 ¡Empate!" : ((role==="host"&&winner==="host")||(role==="guest"&&winner==="guest") ? "🏆 ¡Ganaste!" : "😅 Ganó tu amigo… ¡pide revancha!");
+    $("end-detail").textContent = "Tú: " + myScore + " pts · " + peerName + ": " + theirScore + " pts";
+  } else {
+    const team = scores.host + scores.guest, meta = total*80;
+    $("end-title").textContent = team>=meta ? "🏆 ¡Equipo logró la meta!" : "🤝 Fin del cooperativo";
+    $("end-detail").textContent = "Puntaje de equipo: " + team + " pts (meta: " + meta + "). Aportaste " + myScore + " y " + peerName + " aportó " + theirScore + ".";
+  }
+  $("btn-rematch").disabled = role!=="host";
+  $("end-wait").classList.toggle("hidden", role==="host");
+}
+
+/* ---------- Chips de temas ---------- */
+function buildChips(container, onPick){
+  const box=$(container); box.innerHTML="";
+  TOPICS.forEach(t=>{ const b=document.createElement("button"); b.className="chip"+(t===selTopic&&container==="topic-chips"?" sel":""); b.textContent=t;
+    b.onclick=()=>{ [...box.children].forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); onPick(t); }; box.appendChild(b); });
+}
+buildChips("topic-chips", t=> selTopic=t);
+buildChips("end-topics", t=>{ rematchTopic=t; if(role==="host"){ $("btn-rematch").disabled=false; } else { send({type:"propose", topic:t}); banner("🎯 Reto enviado: revancha de " + t + ". Esperando que tu amigo la inicie…", true); } });
+document.querySelectorAll("[data-mode]").forEach(b=> b.onclick=()=>{ document.querySelectorAll("[data-mode]").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); selMode=b.dataset.mode; });
+
+/* ---------- Botones principales ---------- */
+$("btn-create").onclick = ()=>{
+  myName = $("inp-name").value.trim() || "Jugador 1";
+  const code = makeCode(); role="host";
+  peer = new Peer(PREFIX + code);
+  peer.on("open", ()=>{
+    show("scr-lobby"); $("lobby-code").textContent = code; $("host-panel").classList.remove("hidden");
+    const link = location.origin + location.pathname + "?sala=" + code;
+    const wa = $("wa-link"); wa.classList.remove("hidden");
+    wa.href = "https://wa.me/?text=" + encodeURIComponent("⚔️ Te reto a un Duelo de Estudio en vivo. Entra aquí: " + link + " (código: " + code + ")");
+    $("lobby-status").textContent = "Comparte el link o el código con tu amigo. Cuando entre, podrás iniciar.";
+  });
+  peer.on("connection", wireConnection);
+  peer.on("error", e=> banner("⚠️ Error de conexión (" + e.type + "). Recarga la página e inténtalo otra vez."));
+};
+$("btn-join").onclick = ()=>{
+  myName = $("inp-name").value.trim() || "Jugador 2";
+  const code = $("inp-code").value.trim().toUpperCase();
+  if(code.length!==5){ banner("Escribe el código de 5 letras que te pasó tu amigo."); return; }
+  banner(""); role="guest";
+  peer = new Peer();
+  peer.on("open", ()=>{
+    const c = peer.connect(PREFIX + code, {reliable:true});
+    wireConnection(c);
+    c.on("open", ()=>{ send({type:"join", name:myName}); show("scr-lobby"); $("lobby-code").textContent=code; $("guest-wait").classList.remove("hidden"); $("lobby-status").textContent="Conectado. Esperando al anfitrión…"; });
+  });
+  peer.on("error", e=> banner(e.type==="peer-unavailable" ? "❌ No se encontró esa sala. Revisa el código o pide a tu amigo que cree la sala de nuevo." : "⚠️ Error de conexión (" + e.type + "). Inténtalo otra vez."));
+};
+// Anfitrión también ve su pregunta cuando inicia (se auto-renderiza):
+$("btn-start").onclick = ()=>{ banner(""); show("scr-game"); renderNames(myName, peerName); hostNewGame(selTopic, selMode);
+  // renderizar la primera pregunta en la pantalla del anfitrión:
+  const q=H.set[0]; renderQuestion({i:0,total:H.set.length,topic:q.t,q:q.q,opts:q.o,mode:H.mode,answerer:0}); };
+// Parche: cuando el anfitrión avanza, su pantalla también debe mostrar la nueva pregunta.
+const _hostSend = hostSendQuestion;
+hostSendQuestion = function(){ _hostSend(); const q=H.set[H.i]; renderQuestion({i:H.i,total:H.set.length,topic:q.t,q:q.q,opts:q.o,mode:H.mode,answerer:H.answerer}); };
+// Cuando el anfitrión recibe su propio reveal ya se renderiza en hostReveal.
+$("btn-next").onclick = ()=>{ if(role==="host") hostNext(); };
+$("btn-rematch").onclick = ()=>{ if(role==="host"){ banner(""); hostNewGame(rematchTopic||selTopic, selMode); show("scr-game"); renderNames(myName, peerName); const q=H.set[0]; renderQuestion({i:0,total:H.set.length,topic:q.t,q:q.q,opts:q.o,mode:H.mode,answerer:0}); } };
+$("btn-home").onclick = ()=> location.href = location.pathname;
+// Invitado: el botón "Siguiente" no existe para él; el anfitrión avanza por ambos.
+// Link directo con ?sala=XXXXX
+const pre = new URLSearchParams(location.search).get("sala");
+if(pre){ $("inp-code").value = pre.toUpperCase(); banner("Te invitaron a una sala 🎉 Escribe tu nombre y toca «Unirme a la sala».", true); }
+</script>
+</body>
+</html>
