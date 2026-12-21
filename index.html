@@ -2,7 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#46178f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>Duelo de Estudio — Juega solo o con amigos en vivo</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="questions.js"></script>
@@ -10,8 +17,68 @@
 <script src="levels.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; padding: 16px; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; color: #f1f5f9; min-height: 100vh; padding: 16px 16px 96px;
+    background: linear-gradient(160deg, #1e1b4b 0%, #46178f 34%, #7c3aed 62%, #b91c6d 100%) fixed, #46178f; }
   .wrap { max-width: 640px; margin: 0 auto; }
+  /* Pantalla de carga */
+  #splash { position: fixed; inset: 0; background: linear-gradient(160deg, #1e1b4b, #46178f 55%, #b91c6d); z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: opacity .45s ease; }
+  #splash.out { opacity: 0; pointer-events: none; }
+  #splash .logo { width: 110px; height: 110px; animation: pop .6s ease; }
+  #splash .nm { font-size: 30px; font-weight: 900; letter-spacing: .5px; }
+  #splash .sb { color: #ddd6fe; font-size: 16px; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  /* Barra inferior tipo app */
+  #tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: flex; background: rgba(15,10,40,.96); border-top: 2px solid rgba(255,255,255,.14); padding-bottom: env(safe-area-inset-bottom); backdrop-filter: blur(6px); }
+  #tabbar button { flex: 1; background: none; border: none; color: #a5b4fc; font-size: 13px; font-weight: 700; padding: 9px 2px 11px; margin: 0; border-radius: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  #tabbar button .ti { font-size: 23px; line-height: 1; }
+  #tabbar button.on { color: #fff; }
+  #tabbar button.on .ti { transform: scale(1.18); }
+  /* Botones de respuesta estilo Kahoot */
+  .kopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kopts .opt { margin-top: 0; min-height: 86px; display: flex; align-items: center; gap: 9px; text-align: left; font-size: 18px; line-height: 1.3; padding: 14px 12px; border-radius: 14px; color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  .kopts .opt .kshape { font-size: 24px; flex: 0 0 auto; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+  .kopts .opt.k0 { background: #e21b3c; } .kopts .opt.k1 { background: #1368ce; }
+  .kopts .opt.k2 { background: #d89e00; } .kopts .opt.k3 { background: #26890c; }
+  .kopts .opt:active { transform: scale(.97); }
+  .kopts .opt.sel { outline: 4px solid #fff; outline-offset: -2px; }
+  .kopts .opt.good { filter: brightness(1.3) saturate(1.2); outline: 4px solid #fff; outline-offset: -2px; }
+  .kopts .opt.bad { filter: grayscale(.7) brightness(.55); outline: 4px solid #ef4444; outline-offset: -2px; }
+  .kopts .opt.dim { opacity: .38; }
+  .kopts .opt.tf { min-height: 96px; font-size: 22px; justify-content: center; }
+  /* Ordena (puzzle) y respuesta escrita */
+  .ordzone { background: #0f172a; border: 2px dashed #64748b; border-radius: 12px; padding: 12px; min-height: 58px; margin-bottom: 10px; }
+  .ordzone .zlbl { font-size: 13px; color: #94a3b8; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; }
+  .orditem { display: block; width: 100%; background: #334155; margin-top: 8px; text-align: left; font-size: 17px; padding: 13px; }
+  .orditem.in { background: #1368ce; }
+  .orditem .num { display: inline-block; background: #facc15; color: #111827; border-radius: 999px; width: 24px; height: 24px; text-align: center; line-height: 24px; font-weight: 800; margin-right: 8px; font-size: 14px; }
+  .typein { display: flex; gap: 10px; }
+  .typein input { flex: 1; }
+  .typein button { width: auto; margin-top: 0; padding: 13px 20px; }
+  /* Ruleta Preguntados */
+  .wheelwrap { position: relative; width: 250px; height: 250px; margin: 16px auto; }
+  .wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: transform 2.4s cubic-bezier(.12,.8,.16,1); }
+  .wheelptr { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 30px; z-index: 2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+  .wheelhub { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: #fff; color: #46178f; border-radius: 50%; width: 86px; height: 86px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.4); padding: 6px; }
+  .catlegend { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; }
+  .catlegend span { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 5px 10px; color: #fff; }
+  .crownchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  /* Confeti ligero */
+  .confetto { position: fixed; top: -16px; z-index: 120; width: 10px; height: 16px; border-radius: 2px; pointer-events: none; animation: cfall linear forwards; }
+  @keyframes cfall { to { transform: translateY(105vh) rotate(720deg); opacity: .9; } }
+  .catsvg { width: 20px; height: 20px; vertical-align: -4px; margin-right: 5px; }
+  /* Mascotas y animaciones (v2.2) */
+  .anim-in { animation: slidein .28s ease; }
+  @keyframes slidein { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+  .cardin { animation: fadein .25s ease; }
+  .kopts .opt.good { animation: bounceok .45s ease; }
+  @keyframes bounceok { 0% { transform: scale(1); } 35% { transform: scale(1.07); } 70% { transform: scale(.98); } 100% { transform: scale(1); } }
+  .kopts .opt.bad { animation: shake .35s ease; }
+  .mascotline { display: flex; align-items: center; gap: 10px; background: #0f172a; border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; }
+  .mascotline .bubble { font-size: 15px; color: #e2e8f0; line-height: 1.4; }
+  .qmascot { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; min-height: 56px; }
+  .qmascot .bubble { background: #0f172a; border-radius: 12px; padding: 9px 13px; font-size: 15.5px; line-height: 1.4; color: #e2e8f0; position: relative; }
+  .mascotsrow { display: flex; align-items: flex-end; gap: 6px; }
+  .mutebtn { width: auto; margin: 0; padding: 8px 12px; font-size: 17px; background: #334155; border-radius: 999px; }
   h1 { font-size: 28px; text-align: center; margin: 12px 0 4px; }
   h2 { font-size: 22px; margin-bottom: 10px; }
   .sub { text-align: center; color: #94a3b8; font-size: 16px; margin-bottom: 20px; }
@@ -117,27 +184,73 @@
 </style>
 </head>
 <body>
+<div id="splash">
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="22" fill="#fff"/><text x="50" y="44" font-size="30" text-anchor="middle">⚔️</text><text x="50" y="76" font-size="21" font-weight="900" text-anchor="middle" fill="#46178f" font-family="Arial">DE</text></svg>
+  <div class="nm">⚔️ Duelo de Estudio</div>
+  <div class="sb">Estudiar jugando · EXANI-II y UNAM</div>
+</div>
 <div class="wrap">
   <h1>⚔️ Duelo de Estudio</h1>
-  <p class="sub">Solo contra la IA, minijuegos y salas en vivo con amigos · EXANI-II y UNAM</p>
+  <p class="sub">Solo, contra la IA y con amigos en vivo · EXANI-II y UNAM</p>
 
   <div id="banner" class="banner hidden"></div>
   <div id="toast" class="toast hidden"></div>
 
-  <!-- INICIO -->
+  <!-- INICIO (fusionado: perfil + jugar + continúa) -->
   <div id="scr-home" class="card">
     <label>Tu nombre</label>
     <input id="inp-name" maxlength="20" placeholder="Ej. Jonathan">
     <div id="profile-card" class="prof hidden"></div>
-    <button class="purple" id="btn-solo">🤖 Jugar solo contra la IA (por niveles)</button>
-    <button class="orange" id="btn-minis">🎲 Minijuegos estilo Quizlet</button>
-    <button class="ghost" id="btn-sets">📚 Mis sets de estudio (crear y editar)</button>
-    <label style="margin-top:22px">👥 Jugar con amigos en vivo</label>
+    <button class="green" id="btn-goto-play" style="font-size:22px;padding:19px">▶️ JUGAR</button>
+    <label style="margin-top:18px">⏩ Continúa donde ibas</label>
+    <div id="home-continua"></div>
+    <p class="small">Gratis, sin cuentas. Cada quien desde su celular, donde esté.<br>Versión <span id="ver-label"></span> · se actualiza sola ✨</p>
+  </div>
+
+  <!-- JUGAR (un solo flujo: solo o con amigos) -->
+  <div id="scr-play" class="card hidden">
+    <h2>🎮 Jugar</h2>
+    <label>🙋 Solo</label>
+    <button class="purple" id="btn-solo">🤖 Contra la IA — por niveles</button>
+    <button class="orange" id="btn-roulette">🎡 Clásico Preguntados — ruleta de categorías</button>
+    <label style="margin-top:20px">👥 Con amigos en vivo</label>
     <button class="green" id="btn-create">🏠 Crear sala (hasta 8 jugadores)</button>
     <label>…o únete con el código de un amigo</label>
     <input id="inp-code" maxlength="5" placeholder="Código de 5 letras" style="text-transform:uppercase">
     <button id="btn-join">🔗 Unirme a la sala</button>
-    <p class="small">Gratis, sin cuentas. Cada quien desde su celular, donde esté.<br>Versión <span id="ver-label"></span> · se actualiza sola ✨</p>
+    <p class="small">En la sala eliges el modo: ⚔️ Duelo · 🤝 Cooperativo · 🎡 Clásico ruleta por turnos.</p>
+  </div>
+
+  <!-- PERFIL (progreso completo) -->
+  <div id="scr-profile" class="card hidden">
+    <h2>👤 Mi perfil</h2>
+    <div id="profile-full"></div>
+    <button class="ghost" id="btn-profile-home">⬅️ Volver al inicio</button>
+  </div>
+
+  <!-- RULETA (Clásico Preguntados, solo) -->
+  <div id="scr-roulette" class="card hidden">
+    <h2>🎡 Clásico Preguntados</h2>
+    <p class="status" id="roulette-status">Gira la ruleta: la categoría que caiga es la que respondes. Junta 3 aciertos de una categoría para ganar su corona de la partida 👑</p>
+    <div class="wheelwrap">
+      <div class="wheelptr">🔻</div>
+      <div class="wheel" id="wheel"></div>
+      <div class="wheelhub" id="wheel-hub">🎡<br>GIRAR</div>
+    </div>
+    <div class="catlegend" id="roulette-legend"></div>
+    <div class="crownchips" id="roulette-crowns"></div>
+    <button class="green" id="btn-spin">🎡 Girar la ruleta</button>
+    <button class="ghost" id="btn-roulette-end">🏁 Terminar partida</button>
+    <button class="ghost" id="btn-roulette-home">Salir</button>
+  </div>
+
+  <!-- ENCUESTA INICIAL -->
+  <div id="scr-onboarding" class="card hidden">
+    <h2 id="ob-title">👋 ¡Bienvenido!</h2>
+    <p class="status" id="ob-q"></p>
+    <div id="ob-opts"></div>
+    <div id="ob-back-wrap" class="hidden"><button class="ghost" id="btn-ob-back">⬅️ Atrás</button></div>
+    <button class="ghost" id="btn-ob-skip">⏭️ Saltar encuesta y jugar ya</button>
   </div>
 
   <!-- SALA DE ESPERA -->
@@ -154,6 +267,12 @@
       <div class="chips">
         <button class="chip sel" data-mode="duelo">⚔️ Duelo (todos contra todos)</button>
         <button class="chip" data-mode="coop">🤝 Cooperativo (equipo)</button>
+        <button class="chip" data-mode="ruleta">🎡 Clásico (ruleta por turnos)</button>
+      </div>
+      <label>Formato (solo en Duelo)</label>
+      <div class="chips">
+        <button class="chip sel" data-fmt="indiv">🙋 Individual</button>
+        <button class="chip" data-fmt="equipos">🔴🔵 Por equipos (Rojo vs Azul)</button>
       </div>
       <button class="green" id="btn-start" disabled>▶️ Iniciar ronda (8 preguntas)</button>
       <p class="small">Duelo: todos responden la misma pregunta al mismo tiempo; acertar rápido da más puntos y el mejor puntaje gana 🏆<br>Cooperativo: todos responden y suman como equipo contra una meta.</p>
@@ -167,6 +286,7 @@
     <div class="scorebar" id="scorebar"></div>
     <div class="card">
       <span class="topic" id="q-topic">Tema</span>
+      <div class="qmascot" id="q-mascot"></div>
       <div class="timer" id="q-timer"></div>
       <div class="timerbar"><div class="timerfill" id="q-timerfill" style="width:100%"></div></div>
       <div class="qtext" id="q-text"></div>
@@ -188,6 +308,7 @@
   <!-- FIN -->
   <div id="scr-end" class="card hidden">
     <div class="confetti" id="end-confetti">🎉 🏆 🎉</div>
+    <div class="mascotline" id="end-mascot" style="justify-content:center"></div>
     <div class="big" id="end-title">Fin de la ronda</div>
     <p class="status" id="end-detail"></p>
     <div class="podium" id="end-podium"></div>
@@ -226,18 +347,29 @@
     <button class="ghost" id="btn-source-home">⬅️ Volver</button>
   </div>
 
-  <!-- MINIJUEGOS: menú -->
+  <!-- APRENDER: minijuegos Quizlet fusionados, una sola fuente -->
   <div id="scr-minis" class="card hidden">
-    <h2>🎲 Minijuegos estilo Quizlet</h2>
+    <h2>📚 Aprender</h2>
+    <div class="mascotline" data-mascot="Aquí entrenas sin presión: tarjetas, aprender y combinar. ¡A tu ritmo!"></div>
+    <label>¿Qué quieres practicar? (una sola fuente para los tres juegos)</label>
+    <div class="chips" id="learn-bank-chips"></div>
+    <div class="chips" id="learn-set-chips"></div>
+    <label>Elige el juego</label>
     <button class="purple" data-mini="cards">🃏 Tarjetas — voltea, recuerda y califícate</button>
     <button class="orange" data-mini="learn">🧠 Aprender — lo que fallas regresa hasta dominarlo</button>
     <button data-mini="match">⏱️ Combinar — une los pares contra reloj</button>
+    <label style="margin-top:18px">🏛️ Biblioteca — sets de la plataforma</label>
+    <div id="plat-sets"></div>
+    <p class="small">Sets compartidos por otros jugadores: pega su código en «Mis sets» para importarlos a tu biblioteca. Todo el contenido es propio, basado en los temarios oficiales.</p>
+    <label style="margin-top:18px">Tus materiales</label>
+    <button class="ghost" id="btn-sets">📚 Mis sets de estudio (crear y editar)</button>
     <button class="ghost" id="btn-minis-home">⬅️ Volver</button>
   </div>
 
   <!-- TARJETAS -->
   <div id="scr-cards" class="card hidden">
     <h2>🃏 Tarjetas</h2>
+    <div class="mascotline" data-mascot="Di la respuesta en tu mente ANTES de voltear. Así se memoriza de verdad."></div>
     <p class="status" id="cards-status"></p>
     <div class="prog"><div class="progfill" id="cards-prog" style="width:0%"></div></div>
     <div class="flipwrap"><div class="flip" id="flip">
@@ -254,6 +386,7 @@
   <!-- APRENDER -->
   <div id="scr-learn" class="card hidden">
     <h2>🧠 Aprender</h2>
+    <div class="mascotline" data-mascot="Lo que falles va a regresar hasta que lo domines. Es el plan, no un castigo."></div>
     <p class="status" id="learn-status"></p>
     <div class="prog"><div class="progfill" id="learn-prog" style="width:0%"></div></div>
     <div class="qtext" id="learn-q"></div>
@@ -266,6 +399,7 @@
   <!-- COMBINAR -->
   <div id="scr-match" class="card hidden">
     <h2>⏱️ Combinar</h2>
+    <div class="mascotline" data-mascot="¡Contra reloj! Une cada término con su definición. Rápido pero seguro."></div>
     <p class="status" id="match-status"></p>
     <div class="matchgrid" id="match-grid"></div>
     <button class="ghost" id="btn-match-home">Salir</button>
@@ -277,6 +411,9 @@
     <p class="status">Crea tus fichas y preguntas como en Quizlet, desde tu teléfono. Se guardan en este teléfono.</p>
     <div id="sets-list"></div>
     <button class="green" id="btn-set-new">➕ Crear set nuevo</button>
+    <label>✨ Crear desde mi apunte — pega tu texto y la app saca las fichas sola (todo pasa aquí, en tu teléfono; nada se sube a ningún servidor)</label>
+    <textarea id="inp-notes" placeholder="Pega tu apunte. Formatos que detecta:&#10;Término: definición&#10;Término — definición&#10;P: ¿pregunta?&#10;R: respuesta"></textarea>
+    <button class="purple" id="btn-parse-notes">🪄 Sacar lo esencial y crear borrador</button>
     <label>Importar un set (pega el código que te compartieron)</label>
     <textarea id="inp-import" placeholder="Pega aquí el código del set…"></textarea>
     <button id="btn-import">⬇️ Importar set</button>
@@ -296,10 +433,17 @@
   </div>
 </div>
 
+<nav id="tabbar">
+  <button data-tab="home" class="on"><span class="ti">🏠</span>Inicio</button>
+  <button data-tab="play"><span class="ti">🎮</span>Jugar</button>
+  <button data-tab="learn"><span class="ti">📚</span>Aprender</button>
+  <button data-tab="profile"><span class="ti">👤</span>Perfil</button>
+</nav>
+
 <script>
 "use strict";
 /* =================== Constantes y utilidades =================== */
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.2.0";
 const PREFIX = "dueloestudio-";
 const TOPICS = ["De todo un poco","Matemáticas","Física","Química","Español y ortografía","Comprensión lectora y literatura","Inglés"];
 const TOPIC_COLORS = {"Matemáticas":"#2563eb","Física":"#7c3aed","Química":"#16a34a","Español y ortografía":"#ea580c","Comprensión lectora y literatura":"#db2777","Inglés":"#0891b2","De todo un poco":"#475569","Mi set":"#b45309"};
@@ -312,12 +456,18 @@ function myNameVal(){ return $("inp-name").value.trim() || "Jugador"; }
 const CHEERS = ["¡Esa es la actitud! 💪","¡A seguir así, equipo! 🌟","Nadie se rinde: ¡la revancha es suya! 🔥","Estudiar así sí da gusto 😄","¡Cada respuesta los acerca a la meta! 🎯","¡Qué buena racha! A cuidarla 🔥","¡Eso! El esfuerzo se nota 📈"];
 
 /* =================== Estado general / navegación =================== */
-const SCREENS = ["scr-home","scr-lobby","scr-game","scr-end","scr-solo","scr-source","scr-minis","scr-cards","scr-learn","scr-match","scr-sets","scr-editor"];
+const SCREENS = ["scr-home","scr-play","scr-profile","scr-roulette","scr-onboarding","scr-lobby","scr-game","scr-end","scr-solo","scr-source","scr-minis","scr-cards","scr-learn","scr-match","scr-sets","scr-editor"];
 const S = { inGame:false, pendingUpdate:false };
 function show(id){
   SCREENS.forEach(s=>$(s).classList.toggle("hidden", s!==id));
   window.scrollTo(0,0);
-  if(id==="scr-home") renderProfile();
+  const tb = $("tabbar"); if(tb) tb.style.display = id === "scr-game" ? "none" : "flex";
+  document.querySelectorAll("[data-tab]").forEach(b=> b.classList.toggle("on", b.dataset.tab === (TAB_OF[id] || "home")));
+  const scrEl = $(id);
+  if(scrEl){ scrEl.classList.remove("cardin"); void scrEl.offsetWidth; scrEl.classList.add("cardin"); }
+  if(id==="scr-home"){ renderProfile(); renderHomeExtras(); }
+  if(id==="scr-profile") renderProfileFull();
+  if(id==="scr-end"){ confettiBurst(); sfx("fanfare"); }
   if((id==="scr-home"||id==="scr-end") && S.pendingUpdate) applyUpdate();
 }
 function banner(msg, info){
@@ -378,8 +528,8 @@ function questionsFor(source, n){
   let pool;
   if(source.kind==="set") pool = setToQuestions(source.set);
   else pool = source.topic==="De todo un poco" ? [...BANK] : BANK.filter(q=>q.t===source.topic);
-  if(source.kind==="set") return shuffle(pool).slice(0, Math.min(n, pool.length));
-  return pickProgressive(pool, Math.min(n, pool.length), hostRankTier());
+  if(source.kind==="set") return shuffle(pool).slice(0, Math.min(n, pool.length)).map(normalizeQ);
+  return pickProgressive(pool, Math.min(n, pool.length), hostRankTier()).map(normalizeQ);
 }
 
 /* =================== PERFIL, XP, RANGOS Y CORONAS (v2.1) ===================
@@ -396,13 +546,36 @@ const RANKS = [
   { n:"Especialista",     e:"🎓", xp:6000 },
   { n:"Leyenda del examen", e:"👑", xp:9000 }
 ];
+/* =================== PREMIOS RANKED (insignias, títulos y desbloqueables) =================== */
+const RANK_TITLES = ["Novato del saber","Lector constante","Ojo clínico","Guardia firme","Mente rápida","Cerebro en forma","Sabio del examen","Mito viviente"];
+const AWARDS = [
+  { id:"r1",        e:"🎩", n:"Gorra de novato",            d:"Llega al rango 📖 Estudiante",        test:p=> rankOf(p.xp) >= 1 },
+  { id:"games10",   e:"🏅", n:"Medalla de constancia",      d:"Juega 10 partidas",                   test:p=> p.games >= 10 },
+  { id:"wins5",     e:"🧢", n:"Gorra de campeón",           d:"Gana 5 partidas",                     test:p=> p.wins >= 5 },
+  { id:"corona1",   e:"🩺", n:"Estetoscopio de la mascota", d:"Gana tu 1ª corona de categoría",      test:p=> Object.keys(p.crowns || {}).length >= 1 },
+  { id:"best3000",  e:"🔥", n:"Antorcha de puntaje",        d:"Marca 3,000 pts en una partida",      test:p=> p.best >= 3000 },
+  { id:"coronas3",  e:"🎓", n:"Birrete de la mascota",      d:"Gana 3 coronas de categoría",         test:p=> Object.keys(p.crowns || {}).length >= 3 },
+  { id:"r6",        e:"🕶️", n:"Lentes de especialista",    d:"Llega al rango 🎓 Especialista",      test:p=> rankOf(p.xp) >= 6 },
+  { id:"r7",        e:"👑", n:"Corona de la mascota",       d:"Llega a 👑 Leyenda del examen",       test:p=> rankOf(p.xp) >= 7 }
+];
+function awardsOf(p){ return AWARDS.map(a=> Object.assign({}, a, { got: !!a.test(p) })); }
+function accFor(p){
+  const ri = rankOf(p.xp), nc = Object.keys(p.crowns || {}).length;
+  if(ri >= 7) return "corona";
+  if(ri >= 6) return "lentes";
+  if(nc >= 3) return "birrete";
+  if(nc >= 1) return "esteto";
+  if(ri >= 3) return "gorra";
+  return "bata";
+}
 const XP_BY_DIFF = {1:10, 2:15, 3:25};   // acertar una difícil vale más
 const CROWN_OK = 10;                      // aciertos acumulados por tema para ganar su corona
 function loadProfile(){
   let p = null;
   try{ p = JSON.parse(localStorage.getItem("duelo_profile")||"null"); }catch(e){}
-  if(!p || typeof p.xp !== "number") p = { name:"", xp:0, games:0, wins:0, best:0, topics:{}, crowns:{} };
+  if(!p || typeof p.xp !== "number") p = { name:"", xp:0, games:0, wins:0, best:0, topics:{}, crowns:{}, onboarding:null };
   p.topics = p.topics || {}; p.crowns = p.crowns || {};
+  if(!("onboarding" in p)) p.onboarding = null;
   return p;
 }
 function saveProfile(p){ localStorage.setItem("duelo_profile", JSON.stringify(p)); }
@@ -416,6 +589,7 @@ function sesAnswer(q, ok){ if(SES && q) SES.answers.push({ t: q.t, d: q.d || 2, 
 function sesFinish(won, score){
   if(!SES) return null;
   const p = loadProfile();
+  const prevAwards = new Set(AWARDS.filter(a=> a.test(p)).map(a=> a.id));
   const oldRank = rankOf(p.xp);
   let gain = 10; // solo por jugar la partida
   SES.answers.forEach(a=>{
@@ -432,7 +606,8 @@ function sesFinish(won, score){
   });
   saveProfile(p);
   const nr = rankOf(p.xp);
-  const res = { gain, total: p.xp, rankUp: nr > oldRank ? RANKS[nr] : null, crowns: newCrowns };
+  const newAwards = AWARDS.filter(a=> a.test(p) && !prevAwards.has(a.id)).map(a=> a.e + " " + a.n);
+  const res = { gain, total: p.xp, rankUp: nr > oldRank ? RANKS[nr] : null, crowns: newCrowns, awards: newAwards };
   SES = null;
   return res;
 }
@@ -441,6 +616,7 @@ function xpLine(res){
   let s = " ⭐ +" + res.gain + " XP (llevas " + res.total + ").";
   if(res.rankUp) s += " 🎉🎉 ¡SUBISTE DE RANGO! Ahora eres " + res.rankUp.e + " " + res.rankUp.n + ". ¡A seguir, que se puede!";
   res.crowns.forEach(t=>{ s += " 👑 ¡CORONA DE " + t.toUpperCase() + " GANADA! Dominas esa categoría."; });
+  (res.awards || []).forEach(n=>{ s += " 🎁 ¡Premio desbloqueado: " + n + "! Está en «Mis premios» de tu Perfil 🏆"; });
   return s;
 }
 function renderProfile(){
@@ -450,7 +626,7 @@ function renderProfile(){
   if(inp && inp.value.trim()){ p.name = inp.value.trim(); saveProfile(p); }
   else if(inp && p.name && !inp.value) inp.value = p.name;
   const ri = rankOf(p.xp), R = RANKS[ri], next = RANKS[ri+1];
-  let h = '<div class="prof-head"><span class="prof-em">' + R.e + '</span><div><div class="prof-rank">' + R.e + " " + esc(R.n) + '</div><div class="prof-sub">Nivel de jugador ' + (ri+1) + " · " + p.xp + " XP · tu progreso se guarda en este teléfono</div></div></div>";
+  let h = '<div class="prof-head"><span class="prof-em">' + R.e + '</span><div><div class="prof-rank">' + R.e + " " + esc(R.n) + '</div><div class="prof-sub">Nivel de jugador ' + (ri+1) + " · " + p.xp + ' XP · Título: «' + RANK_TITLES[ri] + "» · tu progreso se guarda en este teléfono</div></div></div>";
   if(next){
     const pct = Math.min(100, Math.round((p.xp - R.xp) / (next.xp - R.xp) * 100));
     h += '<div class="prog"><div class="progfill" style="width:' + pct + '%"></div></div><div class="prof-sub">Te faltan <b>' + (next.xp - p.xp) + " XP</b> para " + next.e + " " + next.n + " — sigue jugando a tu ritmo, aunque tu amigo no esté. 💪</div>";
@@ -469,6 +645,8 @@ function renderProfile(){
   if(rows.length){
     h += '<div class="prof-dom">' + rows.map(t=>{ const T = p.topics[t]; return '<div class="domrow"><span>' + esc(t) + '</span><b>' + Math.round(T.ok / T.tot * 100) + "%</b></div>"; }).join("") + "</div>";
   }
+  const got = awardsOf(p).filter(a=> a.got).length;
+  h += '<div class="rowline" style="margin-top:8px"><button class="btn small ghost" onclick="toggleMute()">' + (SND.muted ? "🔇 Sonido: apagado" : "🔊 Sonido: encendido") + '</button><span class="chip">🏆 Premios: ' + got + "/" + AWARDS.length + " (en tu Perfil)</span></div>";
   box.innerHTML = h;
   box.classList.remove("hidden");
 }
@@ -504,14 +682,23 @@ function scorePoints(ms, secs){
 
 /* =================== Render genérico de pregunta =================== */
 let quizTimerInt = null;
+const _prevScores = {};
 function renderScoreboard(rows, myKey){
   const bar = $("scorebar"); bar.innerHTML = "";
   const sorted = [...rows].sort((a,b)=>b.score-a.score);
   sorted.forEach((r,idx)=>{
     const d = document.createElement("div");
     d.className = "score" + (r.key===myKey ? " me" : "") + (idx===0 && r.score>0 ? " lead" : "");
-    d.innerHTML = '<div class="nm">' + esc(r.name) + (r.streak>=3 ? " 🔥×" + r.streak : "") + '</div><div class="pt">' + r.score + '</div>';
+    d.innerHTML = '<div class="nm">' + (r.team ? (r.team === "rojo" ? "🔴 " : "🔵 ") : "") + esc(r.name) + (r.streak>=3 ? " 🔥×" + r.streak : "") + '</div><div class="pt">' + r.score + '</div>';
     bar.appendChild(d);
+    const ptEl = d.querySelector ? d.querySelector(".pt") : null;
+    const from = _prevScores[r.key] || 0;
+    if(ptEl && typeof requestAnimationFrame !== "undefined" && from !== r.score){
+      const t0 = performance.now();
+      const step = now => { const k = Math.min(1, (now - t0) / 450); ptEl.textContent = Math.round(from + (r.score - from) * k); if(k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+    _prevScores[r.key] = r.score;
   });
 }
 function startTimerUI(secs, onTick){
@@ -525,29 +712,116 @@ function startTimerUI(secs, onTick){
     $("q-timer").textContent = "⏱️ " + left + " s";
     $("q-timerfill").style.width = Math.max(0, left/secs*100) + "%";
     $("q-timerfill").style.background = left<=5 ? "#dc2626" : "#facc15";
+    if(left<=5 && left>0) sfx("tick");
     if(onTick) onTick(left);
   }, 1000);
+}
+/* =================== TIPOS DE PREGUNTA (v2.2) ===================
+   quiz = 4 opciones · vf = verdadero/falso · ord = ordena · type = escrita.
+   normalizeQ deja cada reactivo listo para pintarse y, en ord/type, mete la
+   respuesta correcta dentro de la explicación para que el reveal sea igual. */
+const KSHAPES = ["🔺","🔷","🟡","🟩"];
+function normalizeText(s){ return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]/gi, " ").replace(/\s+/g, " ").trim(); }
+function gradeType(q, input){
+  const val = normalizeText(input);
+  if(!val) return false;
+  const targets = [q.a].concat(q.accept || []).map(normalizeText);
+  if(targets.includes(val)) return true;
+  const num = parseFloat(val.replace(",", "."));
+  return targets.some(t => { const tn = parseFloat(t); return !isNaN(num) && !isNaN(tn) && Math.abs(num - tn) < 0.001; });
+}
+function normalizeQ(raw){
+  const q = Object.assign({}, raw);
+  q.type = q.type || "quiz";
+  if(q.type === "vf"){ q.o = ["Verdadero", "Falso"]; }
+  if(q.type === "ord"){ q.c = 0; q.why = (q.why || "") + " ✅ Orden correcto: " + (q.items || []).join("  →  "); }
+  if(q.type === "type"){ q.c = 0; q.why = "Respuesta: «" + (q.a || "") + "». " + (q.why || ""); }
+  return q;
+}
+function kahootBtn(txt, idx, isTF){
+  const b = document.createElement("button");
+  b.className = "opt k" + idx + (isTF ? " tf" : "");
+  b.innerHTML = '<span class="kshape">' + (isTF ? (idx === 0 ? "✔" : "✘") : KSHAPES[idx]) + '</span><span>' + esc(txt) + "</span>";
+  return b;
 }
 function paintQuestion(q, i, total, canAnswer, onAnswer){
   show("scr-game");
   const chip = $("q-topic");
-  chip.textContent = q.t + " · Pregunta " + (i+1) + " de " + total + (q.d ? " · " + (q.d===1 ? "🟢 Fácil" : q.d===2 ? "🟡 Media" : "🔴 Difícil") : "");
+  const typeLbl = q.type === "vf" ? " · ✔✘ V/F" : q.type === "ord" ? " · 🧩 Ordena" : q.type === "type" ? " · ✍️ Escrita" : "";
+  chip.innerHTML = catIcon(q.t) + esc(q.t) + " · Pregunta " + (i+1) + " de " + total + (q.d ? " · " + (q.d===1 ? "🟢 Fácil" : q.d===2 ? "🟡 Media" : "🔴 Difícil") : "") + typeLbl;
   chip.style.background = TOPIC_COLORS[q.t] || "#475569";
   $("q-text").textContent = q.q;
+  setMascot("normal", "Categoría: " + q.t + ". ¡Tú puedes! 💪");
+  ["q-text","q-opts"].forEach(id=>{ const el = $(id); el.classList.remove("anim-in"); void el.offsetWidth; el.classList.add("anim-in"); });
   $("q-reveal").classList.add("hidden");
   $("q-status").textContent = "";
   const box = $("q-opts"); box.innerHTML = "";
+  box.className = "kopts";
+  if(q.type === "ord"){
+    box.className = "";
+    const zone = document.createElement("div"); zone.className = "ordzone";
+    zone.innerHTML = '<div class="zlbl">TU ORDEN (toca para quitar)</div>';
+    const pool = document.createElement("div");
+    const picked = [];
+    const shuffled = shuffle(q.items.map((txt, ix)=>({ txt, ix })));
+    const confirm = document.createElement("button"); confirm.className = "green"; confirm.textContent = "✔ Confirmar orden"; confirm.disabled = true;
+    const renderOrd = ()=>{
+      zone.querySelectorAll(".orditem").forEach(n=>n.remove());
+      picked.forEach((p, pos)=>{
+        const b = document.createElement("button"); b.className = "orditem in"; b.disabled = !canAnswer;
+        b.innerHTML = '<span class="num">' + (pos+1) + "</span>" + esc(p.txt);
+        b.onclick = ()=>{ picked.splice(pos, 1); poolItems(); renderOrd(); };
+        zone.appendChild(b);
+      });
+      confirm.disabled = !(canAnswer && picked.length === q.items.length);
+    };
+    const poolItems = ()=>{
+      pool.innerHTML = "";
+      shuffled.filter(s=> !picked.includes(s)).forEach(s=>{
+        const b = document.createElement("button"); b.className = "orditem"; b.textContent = s.txt; b.disabled = !canAnswer;
+        b.onclick = ()=>{ picked.push(s); renderOrd(); poolItems(); };
+        pool.appendChild(b);
+      });
+    };
+    confirm.onclick = ()=>{
+      const okOrd = picked.every((p, pos)=> p.ix === pos);
+      [...box.querySelectorAll("button")].forEach(x=> x.disabled = true);
+      onAnswer(okOrd, okOrd ? 0 : -1);
+    };
+    box.append(zone, pool, confirm);
+    poolItems(); renderOrd();
+    return;
+  }
+  if(q.type === "type"){
+    box.className = "";
+    const wrap = document.createElement("div"); wrap.className = "typein";
+    const inp = document.createElement("input"); inp.placeholder = "Escribe tu respuesta…"; inp.disabled = !canAnswer; inp.maxLength = 60;
+    const btn = document.createElement("button"); btn.className = "green"; btn.textContent = "Responder"; btn.disabled = !canAnswer;
+    const send = ()=>{ const okT = gradeType(q, inp.value); inp.disabled = true; btn.disabled = true; onAnswer(okT, okT ? 0 : -1); };
+    btn.onclick = send;
+    inp.addEventListener("keydown", e=>{ if(e.key === "Enter") send(); });
+    wrap.append(inp, btn); box.appendChild(wrap);
+    if(canAnswer) setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 60);
+    return;
+  }
+  const isTF = q.type === "vf";
   q.o.forEach((txt, idx)=>{
-    const b = document.createElement("button"); b.className = "opt"; b.textContent = txt; b.disabled = !canAnswer;
-    b.onclick = ()=>{ [...box.children].forEach(x=>x.disabled=true); b.classList.add("sel"); onAnswer(idx); };
+    const b = kahootBtn(txt, idx, isTF); b.disabled = !canAnswer;
+    b.onclick = ()=>{ [...box.children].forEach(x=>x.disabled=true); b.classList.add("sel"); onAnswer(idx === q.c, idx); };
     box.appendChild(b);
   });
 }
 function paintReveal(q, myChoice, cheer){
   clearInterval(quizTimerInt); $("q-timer").textContent=""; $("q-timerfill").style.width="0%";
+  const wasOk = myChoice >= 0 && myChoice === q.c;
+  if(myChoice >= 0){ sfx(wasOk ? "good" : "bad"); setMascot(wasOk ? "happy" : "oops", wasOk ? MASCOT_GOOD[Math.floor(Math.random()*MASCOT_GOOD.length)] : MASCOT_BAD[Math.floor(Math.random()*MASCOT_BAD.length)]); }
   const box = $("q-opts");
-  [...box.children].forEach((b,idx)=>{ b.disabled = true; if(idx===q.c) b.classList.add("good"); });
-  if(myChoice>=0 && myChoice!==q.c && box.children[myChoice]) box.children[myChoice].classList.add("bad");
+  if(!q.type || q.type === "quiz" || q.type === "vf"){
+    [...box.children].forEach((b,idx)=>{ b.disabled = true; b.classList.add(idx === q.c ? "good" : "dim"); });
+    if(myChoice>=0 && myChoice!==q.c && box.children[myChoice]){ box.children[myChoice].classList.remove("dim"); box.children[myChoice].classList.add("bad"); }
+  } else {
+    [...box.querySelectorAll("button, input")].forEach(x=> x.disabled = true);
+  }
   $("q-cheer").textContent = cheer || "";
   $("q-why").innerHTML = "<b>Por qué:</b> " + esc(q.why || "");
   if(q.slow){ $("q-slow").textContent = "🐢 Técnica lenta (todo el proceso):\n" + q.slow; $("q-slow").classList.remove("hidden"); } else $("q-slow").classList.add("hidden");
@@ -557,7 +831,9 @@ function paintReveal(q, myChoice, cheer){
 }
 function paintStandings(rows, myKey){
   const sorted = [...rows].sort((a,b)=>b.score-a.score);
-  let h = '<table class="stand"><tr><th>Jugador</th><th class="r">Puntos</th></tr>';
+  let h = "";
+  if(sorted.some(r=> r.team)){ const tt = teamTotals(sorted); h += '<div class="prof-stats" style="text-align:center">🔴 Equipo Rojo: <b>' + tt.rojo + "</b> pts &nbsp;·&nbsp; 🔵 Equipo Azul: <b>" + tt.azul + "</b> pts</div>"; }
+  h += '<table class="stand"><tr><th>Jugador</th><th class="r">Puntos</th></tr>';
   sorted.forEach(r=>{ h += '<tr><td>' + esc(r.name) + (r.key===myKey ? " (tú)" : "") + (r.streak>=3 ? " 🔥" : "") + '</td><td class="r">' + r.score + '</td></tr>'; });
   $("q-stand").innerHTML = h + "</table>";
 }
@@ -620,14 +896,16 @@ function aiRows(){ return [ {key:"me", name: myNameVal(), score: AI.myScore, str
 function aiSendQuestion(){
   const q = AI.qs[AI.i];
   const L = AI.level;
-  // La IA "decide" su respuesta y su tiempo desde el inicio (se revela al cerrar)
+  // La IA "decide" si acierta y su tiempo desde el inicio (se revela al cerrar)
   const correct = Math.random() < L.acc;
-  const choice = correct ? q.c : (()=>{ const w = q.o.map((_,i)=>i).filter(i=>i!==q.c); return w[Math.floor(Math.random()*w.length)]; })();
-  AI.plan = { choice, ms: Math.round(L.min + Math.random()*(L.max - L.min)) };
-  AI.myChoice = -1; AI.done = false; AI.startedAt = Date.now();
+  const choice = (q.type === "ord" || q.type === "type") ? (correct ? 0 : -1)
+    : (correct ? q.c : (()=>{ const w = q.o.map((_,i)=>i).filter(i=>i!==q.c); return w[Math.floor(Math.random()*w.length)]; })());
+  AI.plan = { choice, correct, ms: Math.round(L.min + Math.random()*(L.max - L.min)) };
+  AI.myChoice = -1; AI.myOk = false; AI.answered = false; AI.done = false; AI.startedAt = Date.now();
   renderScoreboard(aiRows(), "me");
-  paintQuestion(q, AI.i, AI.qs.length, true, idx=>{
-    AI.myChoice = idx;
+  paintQuestion(q, AI.i, AI.qs.length, true, (okAns, idx)=>{
+    AI.myOk = !!okAns; AI.answered = true;
+    AI.myChoice = (q.type === "ord" || q.type === "type") ? (okAns ? 0 : -1) : idx;
     const myMs = Date.now() - AI.startedAt;
     AI.myMs = myMs;
     $("q-status").textContent = "Respuesta guardada. La IA está pensando… 🤖";
@@ -646,16 +924,16 @@ function aiReveal(){
   const q = AI.qs[AI.i];
   const myMs = AI.myChoice>=0 ? AI.myMs : QTIME*1000;
   let myPts = 0, aiPts = 0;
-  if(AI.myChoice === q.c){ myPts = scorePoints(myMs, QTIME); if(AI.plan.ms < myMs && AI.plan.choice === q.c) { /* la IA fue más rápida: su bono ya va en su puntaje */ } AI.myStreak++; } else AI.myStreak = 0;
-  if(AI.plan.choice === q.c){ aiPts = scorePoints(AI.plan.ms, QTIME); AI.aiStreak++; } else AI.aiStreak = 0;
+  if(AI.myOk){ myPts = scorePoints(myMs, QTIME); AI.myStreak++; } else AI.myStreak = 0;
+  if(AI.plan.correct){ aiPts = scorePoints(AI.plan.ms, QTIME); AI.aiStreak++; } else AI.aiStreak = 0;
   if(AI.myStreak>=3) myPts += 50;
   if(AI.aiStreak>=3) aiPts += 50;
   AI.myScore += myPts; AI.aiScore += aiPts;
-  sesAnswer(q, AI.myChoice === q.c);
+  sesAnswer(q, AI.myOk);
   renderScoreboard(aiRows(), "me");
-  const mine = AI.myChoice === q.c;
-  $("q-status").textContent = mine ? "✅ ¡Correcta! +" + myPts + " pts" : (AI.myChoice===-1 ? "⌛ No respondiste a tiempo." : "❌ Esa no era. Revisa por qué 👇");
-  const aiTxt = AI.plan.choice === q.c ? "🤖 La IA acertó (+" + aiPts + ")." : "🤖 La IA falló esta. ¡Aprovéchalo!";
+  const mine = AI.myOk;
+  $("q-status").textContent = mine ? "✅ ¡Correcta! +" + myPts + " pts" : (AI.answered ? "❌ Esa no era. Revisa por qué 👇" : "⌛ No respondiste a tiempo.");
+  const aiTxt = AI.plan.correct ? "🤖 La IA acertó (+" + aiPts + ")." : "🤖 La IA falló esta. ¡Aprovéchalo!";
   paintReveal(q, AI.myChoice, (mine ? "🎉 " : "") + aiTxt);
   paintStandings(aiRows(), "me");
   $("wait-next").classList.add("hidden");
@@ -722,8 +1000,7 @@ function startMini(source){
   else if(miniMode==="learn") startLearn(pairs, source);
   else startMatch(pairs, source);
 }
-document.querySelectorAll("[data-mini]").forEach(b=> b.onclick = ()=> openSourcePicker(b.dataset.mini));
-$("btn-minis").onclick = ()=> show("scr-minis");
+document.querySelectorAll("[data-mini]").forEach(b=> b.onclick = ()=>{ miniMode = b.dataset.mini; startMini(learnSource); });
 $("btn-minis-home").onclick = ()=> show("scr-home");
 $("btn-source-home").onclick = ()=> show("scr-minis");
 
@@ -741,7 +1018,7 @@ function fcShow(){
   $("cards-status").textContent = "Tarjeta " + (FC.i+1) + " de " + FC.deck.length + " · Dominadas: " + FC.known + " ✅";
   $("cards-prog").style.width = (FC.i / FC.deck.length * 100) + "%";
 }
-$("flip").onclick = ()=>{ FC.flipped = !FC.flipped; $("flip").classList.toggle("flipped", FC.flipped); };
+$("flip").onclick = ()=>{ FC.flipped = !FC.flipped; sfx("flip"); $("flip").classList.toggle("flipped", FC.flipped); };
 function fcRate(known){
   if(!FC) return;
   const c = FC.deck[FC.i];
@@ -800,19 +1077,20 @@ function learnNext(){
   $("learn-fb").textContent = ""; $("btn-learn-next").classList.add("hidden");
   const others = shuffle(LN.pool.filter(x=>x!==it.p).map(x=>x.def)).slice(0,3);
   const opts = shuffle([it.p.def, ...others]);
-  const box = $("learn-opts"); box.innerHTML = "";
-  opts.forEach(txt=>{
-    const b = document.createElement("button"); b.className = "opt"; b.textContent = txt;
+  const box = $("learn-opts"); box.innerHTML = ""; box.className = "kopts";
+  opts.forEach((txt, oi)=>{
+    const b = kahootBtn(txt, oi, false); b.dataset.def = txt;
     b.onclick = ()=>{
       LN.attempts++;
+      sfx(txt === it.p.def ? "good" : "bad");
       sesAnswer({t: it.p.t, d: it.p.d || 2}, txt === it.p.def);
-      [...box.children].forEach(x=>{ x.disabled = true; if(x.textContent===it.p.def) x.classList.add("good"); });
+      [...box.children].forEach(x=>{ x.disabled = true; x.classList.add(x.dataset.def===it.p.def ? "good" : "dim"); });
       if(txt === it.p.def){
         LN.correct++; it.streak++;
         if(it.streak >= 2){ LN.items.shift(); LN.mastered++; $("learn-fb").textContent = "✅ ¡Correcta y dominada! Ya salió de la fila."; }
         else { LN.items.push(LN.items.shift()); $("learn-fb").textContent = "✅ ¡Correcta! Una vez más y queda dominada."; }
       } else {
-        b.classList.add("bad"); it.streak = 0;
+        b.classList.remove("dim"); b.classList.add("bad"); it.streak = 0;
         LN.items.shift(); LN.items.splice(Math.min(2, LN.items.length), 0, it);
         $("learn-fb").textContent = "❌ Era: «" + it.p.def + "». No pasa nada: regresa pronto hasta que la domines 💪";
       }
@@ -863,7 +1141,7 @@ function matchTap(ti){
   if(MT.sel===ti){ MT.sel = null; matchRender(); return; }
   const first = MT.tiles[MT.sel];
   if(first.id === tile.id && first.side !== tile.side){
-    first.done = true; tile.done = true; MT.matched++; MT.sel = null;
+    first.done = true; tile.done = true; MT.matched++; MT.sel = null; sfx("good");
     const pr = MT.pairs[first.id]; sesAnswer({t: pr.t, d: pr.d || 1}, true);
     matchRender();
     if(MT.matched >= MT.pairs.length){
@@ -877,6 +1155,7 @@ function matchTap(ti){
       toast("¡Combinar completado en " + secs + " s! 🏆");
     }
   } else {
+    sfx("bad");
     const g = $("match-grid");
     const el = g.children[ti]; if(el) el.classList.add("shake");
     MT.lock = true;
@@ -913,7 +1192,7 @@ function renderSets(){
   });
 }
 $("btn-sets").onclick = ()=>{ renderSets(); show("scr-sets"); };
-$("btn-sets-home").onclick = ()=> show("scr-home");
+$("btn-sets-home").onclick = ()=>{ buildLearnSource(); show("scr-minis"); };
 $("btn-set-new").onclick = ()=>{
   const sets = loadSets();
   const st = { id: "s" + Date.now(), name: "Mi set nuevo", items: [] };
@@ -940,9 +1219,10 @@ function openEditor(id){
   show("scr-editor");
 }
 function edSave(){
+  ED.name = $("ed-name").value.trim() || "Sin nombre";
+  if(ED._draft) return; // borrador (desde apunte): se guarda solo al tocar «Listo»
   const sets = loadSets();
   const idx = sets.findIndex(x=>x.id===ED.id);
-  ED.name = $("ed-name").value.trim() || "Sin nombre";
   if(idx>=0) sets[idx] = ED; else sets.push(ED);
   saveSets(sets);
 }
@@ -1003,7 +1283,27 @@ function openItemForm(idx){
 }
 $("btn-add-card").onclick = ()=>{ openItemForm._kind = "card"; openItemForm(-1); };
 $("btn-add-quiz").onclick = ()=>{ openItemForm._kind = "quiz"; openItemForm(-1); };
-$("btn-ed-done").onclick = ()=>{ edSave(); renderSets(); show("scr-sets"); toast("Set guardado ✅"); };
+$("btn-ed-done").onclick = ()=>{
+  if(ED && ED._draft){
+    const sets = loadSets();
+    ED.name = $("ed-name").value.trim() || "Sin nombre";
+    delete ED._draft;
+    sets.push(ED); saveSets(sets);
+  } else edSave();
+  renderSets(); show("scr-sets"); toast("Set guardado ✅");
+};
+$("btn-ob-back").onclick = ()=>{ if(OB && OB.step > 0){ OB.step--; renderObStep(); } else show("scr-home"); };
+$("btn-parse-notes").onclick = ()=>{
+  const items = parseNotes($("inp-notes").value);
+  if(!items.length){ banner("No detecté fichas en ese texto. Usa formatos como «término: definición», «término — definición» o pares P:/R: en líneas separadas."); return; }
+  banner("");
+  ED = { id: "s" + Date.now(), name: "Borrador de mi apunte", items: items, _draft: true };
+  $("ed-name").value = ED.name;
+  $("ed-form").classList.add("hidden");
+  renderEditorItems();
+  show("scr-editor");
+  toast("🪄 Borrador con " + items.length + " fichas: revísalo, corrige lo que quieras y toca «Listo» para guardarlo.");
+};
 
 /* =================== MODO GRUPO EN VIVO (PeerJS, anfitrión-autoridad) =================== */
 let role = null;              // 'host' | 'guest'
@@ -1014,13 +1314,15 @@ let players = [];             // anfitrión: [{key,name,score,streak,active}]
 let viewPlayers = [];         // última lista recibida (invitado) o local (anfitrión)
 let selSource = {kind:"bank", topic:"De todo un poco"};
 let selMode = "duelo";
+let selFmt = "indiv", lastFmt = "indiv";
 let lastSource = null, lastMode = "duelo", proposedSource = null;
 let G = null;                 // partida del anfitrión
 let guestStartedAt = 0;
 let guestQ = null;            // pregunta actual del invitado (para su XP)
 
 function activePlayers(){ return players.filter(p=>p.active); }
-function standingsSnap(){ return players.map(p=>({key:p.key, name:p.name, score:p.score, streak:p.streak})); }
+function standingsSnap(){ return players.map(p=>({key:p.key, name:p.name, score:p.score, streak:p.streak, team:p.team || null})); }
+function teamTotals(rows){ const t = {rojo:0, azul:0}; rows.forEach(r=>{ if(r.team) t[r.team] += r.score; }); return t; }
 function broadcast(obj){ Object.values(conns).forEach(c=>{ if(c && c.open) c.send(obj); }); }
 function renderLobbyPlayers(){
   const box = $("lobby-players"); box.innerHTML = "";
@@ -1040,26 +1342,54 @@ function hostLobbyUpdate(){
 
 /* ---------- Anfitrión: flujo de partida ---------- */
 function hostStartGame(source, mode){
-  const qs = questionsFor(source, ROUND_Q);
+  if(mode === "ruleta" && source.kind === "set"){ banner("🎡 La ruleta usa las categorías del banco. Elige un tema del banco o «De todo un poco» para el modo Clásico."); return; }
+  let qs, totalQ = ROUND_Q;
+  if(mode === "ruleta"){
+    qs = questionsFor({kind:"bank", topic:"De todo un poco"}, 12);
+    totalQ = Math.min(qs.length, activePlayers().length * 5);
+    qs = qs.slice(0, totalQ);
+  } else {
+    qs = questionsFor(source, ROUND_Q);
+  }
   if(qs.length < 3){ banner("Esa fuente tiene muy pocas preguntas (mínimo 3). Elige otra."); return; }
   if(activePlayers().length < 2){ banner("Espera a que entre al menos un jugador más 🙂"); return; }
   banner("");
-  players.forEach(p=>{ p.score = 0; p.streak = 0; });
-  G = { qs, i:0, mode, source, answers:{}, timer:null, startedAt:0 };
-  lastSource = source; lastMode = mode; proposedSource = null;
+  const fmt = mode === "duelo" ? selFmt : "indiv";
+  players.forEach((p, ix)=>{ p.score = 0; p.streak = 0; p.team = fmt === "equipos" ? (ix % 2 === 0 ? "rojo" : "azul") : null; });
+  G = { qs, i:0, mode, fmt, source, answers:{}, timer:null, startedAt:0, crownsMatch:{} };
+  lastSource = source; lastMode = mode; lastFmt = fmt; proposedSource = null;
   sesStart("net");
   S.inGame = true;
-  broadcast({type:"start", mode, total:qs.length, players:standingsSnap()});
+  broadcast({type:"start", mode, fmt, total:qs.length, players:standingsSnap()});
   viewPlayers = players.map(p=>({key:p.key, name:p.name, active:p.active}));
-  hostSendQ();
+  if(mode === "ruleta") hostSpinThenSend(); else hostSendQ();
+}
+function turnKeyOf(){ const act = activePlayers(); return act.length ? act[G.i % act.length].key : "host"; }
+function hostSpinThenSend(){
+  const q = G.qs[G.i];
+  const turn = turnKeyOf();
+  const turnName = (players.find(p=>p.key===turn) || {}).name || "Jugador";
+  broadcast({type:"spin", topic:q.t, turn, turnName});
+  setRouletteButtons(false);
+  show("scr-roulette");
+  $("roulette-status").textContent = "🎡 Turno de " + turnName + "… ¡la ruleta decide la categoría!";
+  buildWheelUI();
+  spinWheelTo(q.t, ()=> hostSendQ());
 }
 function hostSendQ(){
   const q = G.qs[G.i];
   G.answers = {}; G.startedAt = Date.now();
-  broadcast({type:"q", i:G.i, total:G.qs.length, topic:q.t, d:q.d||2, q:q.q, opts:q.o});
+  const turn = G.mode === "ruleta" ? turnKeyOf() : null;
+  broadcast({type:"q", i:G.i, total:G.qs.length, topic:q.t, d:q.d||2, qtype:q.type||"quiz", q:q.q, opts:q.o||null, items:q.items||null, a:q.a||null, accept:q.accept||null, turn});
   renderScoreboard(standingsSnap(), "host");
-  paintQuestion(q, G.i, G.qs.length, true, idx=> hostAnswer("host", idx, Date.now()-G.startedAt));
-  $("q-status").textContent = G.mode==="coop" ? "🤝 Cooperativo: todos responden y suman como equipo." : "⚔️ Todos responden la misma pregunta… ¡rápido, que la rapidez da puntos!";
+  const canHost = G.mode !== "ruleta" || turn === "host";
+  paintQuestion(q, G.i, G.qs.length, canHost, (okAns, idx)=>{
+    const choice = (q.type === "ord" || q.type === "type") ? (okAns ? 0 : -1) : idx;
+    hostAnswer("host", choice, Date.now()-G.startedAt);
+  });
+  $("q-status").textContent = G.mode==="coop" ? "🤝 Cooperativo: todos responden y suman como equipo."
+    : G.mode==="ruleta" ? (turn === "host" ? "🎡 ¡Tu turno! Responde tú; los demás miran y aprenden." : "🎡 Turno de " + ((players.find(p=>p.key===turn)||{}).name || "otro jugador") + ": mira y aprende para tu turno.")
+    : "⚔️ Todos responden la misma pregunta… ¡rápido, que la rapidez da puntos!";
   startTimerUI(QTIME);
   clearTimeout(G.timer);
   G.timer = setTimeout(hostReveal, QTIME*1000);
@@ -1068,7 +1398,9 @@ function hostAnswer(key, choice, ms){
   if(!G || G.answers[key] !== undefined) return;
   const p = players.find(x=>x.key===key);
   if(!p || !p.active) return;
+  if(G.mode === "ruleta" && key !== turnKeyOf()) return; // en ruleta solo responde el del turno
   G.answers[key] = {choice, ms: Math.min(ms, QTIME*1000)};
+  if(G.mode === "ruleta"){ hostReveal(); return; }
   const pending = activePlayers().filter(pl=> G.answers[pl.key] === undefined);
   if(!pending.length) hostReveal();
 }
@@ -1077,10 +1409,20 @@ function hostReveal(){
   clearTimeout(G.timer); clearInterval(quizTimerInt);
   const q = G.qs[G.i];
   const results = {};
+  const turn = G.mode === "ruleta" ? turnKeyOf() : null;
+  let crownCheer = "";
   players.forEach(p=>{
     const a = G.answers[p.key];
     let pts = 0;
-    if(a && a.choice === q.c){ pts = scorePoints(a.ms, QTIME); p.streak++; if(p.streak>=3) pts += 50; }
+    if(G.mode === "ruleta" && p.key !== turn){ results[p.key] = {choice: a ? a.choice : -1, pts: 0, streak: p.streak}; return; }
+    if(a && a.choice === q.c){
+      pts = scorePoints(a.ms, QTIME); p.streak++; if(p.streak>=3) pts += 50;
+      if(G.mode === "ruleta"){
+        const cm = G.crownsMatch[p.key] || (G.crownsMatch[p.key] = {});
+        cm[q.t] = (cm[q.t] || 0) + 1;
+        if(cm[q.t] === 3) crownCheer = "👑 ¡" + p.name + " gana la CORONA de " + q.t + " en esta partida!";
+      }
+    }
     else p.streak = 0;
     p.score += pts;
     results[p.key] = {choice: a ? a.choice : -1, pts, streak:p.streak};
@@ -1089,9 +1431,9 @@ function hostReveal(){
   sesAnswer(q, !!(myA && myA.choice === q.c));
   const standings = standingsSnap().sort((a,b)=>b.score-a.score);
   const hot = standings.find(r=>r.streak>=3);
-  const cheer = hot ? "🔥 ¡" + hot.name + " lleva racha de " + hot.streak + " aciertos!" : CHEERS[Math.floor(Math.random()*CHEERS.length)];
+  const cheer = crownCheer || (hot ? "🔥 ¡" + hot.name + " lleva racha de " + hot.streak + " aciertos!" : CHEERS[Math.floor(Math.random()*CHEERS.length)]);
   const teamScore = standings.reduce((s,r)=>s+r.score, 0);
-  broadcast({type:"reveal", i:G.i, correct:q.c, why:q.why, tip:q.tip, slow:q.slow||null, fast:q.fast||null, results, standings, cheer, mode:G.mode, teamScore});
+  broadcast({type:"reveal", i:G.i, correct:q.c, qtype:q.type||"quiz", why:q.why, tip:q.tip, slow:q.slow||null, fast:q.fast||null, results, standings, cheer, mode:G.mode, teamScore});
   // Render local del anfitrión
   const mine = G.answers.host;
   renderScoreboard(standings, "host");
@@ -1106,21 +1448,36 @@ function hostReveal(){
 function hostNext(){
   if(!G) return;
   G.i++;
-  if(G.i >= G.qs.length) hostEnd(); else hostSendQ();
+  if(G.i >= G.qs.length) hostEnd(); else if(G.mode === "ruleta") hostSpinThenSend(); else hostSendQ();
 }
 function hostEnd(){
   const standings = standingsSnap().sort((a,b)=>b.score-a.score);
   const teamScore = standings.reduce((s,r)=>s+r.score, 0);
   const teamGoal = activePlayers().length * G.qs.length * 600;
   let winner = null;
-  if(G.mode==="duelo"){
+  let teamScores = null, winnerTeam = null, mvpName = null;
+  if(G.fmt === "equipos" && G.mode === "duelo"){
+    teamScores = teamTotals(standings);
+    winnerTeam = teamScores.rojo === teamScores.azul ? "empate" : (teamScores.rojo > teamScores.azul ? "rojo" : "azul");
+    mvpName = standings[0] ? standings[0].name : null;
+  }
+  else if(G.mode==="duelo"){
     winner = standings.length>1 && standings[0].score === standings[1].score ? "empate" : (standings[0] ? standings[0].key : null);
   }
-  broadcast({type:"end", mode:G.mode, standings, winner, teamScore, teamGoal});
+  const matchCrowns = [];
+  if(G.mode === "ruleta"){
+    Object.keys(G.crownsMatch || {}).forEach(key=>{
+      const p = players.find(x=>x.key===key);
+      Object.keys(G.crownsMatch[key]).forEach(t=>{ if(G.crownsMatch[key][t] >= 3) matchCrowns.push({ name: p ? p.name : "Jugador", topic: t }); });
+    });
+    winner = standings[0] ? standings[0].key : null;
+    if(standings.length > 1 && standings[0].score === standings[1].score) winner = "empate";
+  }
+  broadcast({type:"end", mode:G.mode, fmt:G.fmt || "indiv", standings, winner, teamScore, teamGoal, matchCrowns, teamScores, winnerTeam, mvpName});
   const hostRow = standings.find(r=>r.key==="host");
-  const hostWon = G.mode==="duelo" ? winner==="host" : teamScore >= teamGoal;
+  const hostWon = G.mode==="coop" ? teamScore >= teamGoal : (G.fmt === "equipos" ? (hostRow && winnerTeam === hostRow.team) : winner==="host");
   const xpRes = sesFinish(hostWon, hostRow ? hostRow.score : 0);
-  renderEndNet({mode:G.mode, standings, winner, teamScore, teamGoal, xp:xpRes});
+  renderEndNet({mode:G.mode, fmt:G.fmt || "indiv", standings, winner, teamScore, teamGoal, matchCrowns, teamScores, winnerTeam, mvpName, xp:xpRes});
   G = null; S.inGame = false;
 }
 
@@ -1129,7 +1486,19 @@ function renderEndNet(d){
   S.inGame = false;
   $("end-solo").classList.add("hidden"); $("end-net").classList.remove("hidden");
   const sorted = paintPodium(d.standings, myKey);
-  if(d.mode==="duelo"){
+  if(d.fmt === "equipos" && d.teamScores){
+    const myRow = sorted.find(r=> r.key === myKey);
+    const myTeam = myRow ? myRow.team : null;
+    if(d.winnerTeam === "empate"){ $("end-title").textContent = "🤝 ¡Empate entre equipos!"; }
+    else if(d.winnerTeam === myTeam){ $("end-title").textContent = "🏆 ¡TU EQUIPO " + (myTeam === "rojo" ? "ROJO 🔴" : "AZUL 🔵") + " GANÓ!"; }
+    else { $("end-title").textContent = "🏆 Ganó el Equipo " + (d.winnerTeam === "rojo" ? "Rojo 🔴" : "Azul 🔵"); }
+    $("end-detail").textContent = "🔴 Rojo: " + d.teamScores.rojo + " pts · 🔵 Azul: " + d.teamScores.azul + " pts" + (d.mvpName ? " · ⭐ Mejor jugador: " + d.mvpName : "") + ". El podio individual va abajo 👇";
+    const box = $("end-podium");
+    const teamHtml = '<div class="pod' + (d.winnerTeam === "rojo" ? " first" : "") + '"><span>🔴 Equipo Rojo</span><span>' + d.teamScores.rojo + ' pts</span></div>' +
+      '<div class="pod' + (d.winnerTeam === "azul" ? " first" : "") + '"><span>🔵 Equipo Azul</span><span>' + d.teamScores.azul + " pts</span></div>";
+    box.innerHTML = teamHtml + box.innerHTML;
+  }
+  else if(d.mode==="duelo" || d.mode==="ruleta"){
     if(d.winner==="empate"){ $("end-title").textContent = "🤝 ¡Empate en la cima!"; $("end-detail").textContent = "Nadie se queda atrás: la revancha decide. ¡A esforzarse! 💪"; }
     else if(d.winner===myKey){ $("end-title").textContent = "🏆 ¡GANASTE! El mejor puntaje gana… ¡y fue el tuyo!"; $("end-detail").textContent = "Tu puntaje: " + (sorted.find(r=>r.key===myKey)||{}).score + " pts. ¡A defender la corona en la revancha! 👑"; }
     else { const w = sorted[0]; $("end-title").textContent = "🏆 Ganó " + (w ? w.name : "tu amigo"); $("end-detail").textContent = "El mejor puntaje gana: esta vez fue de " + (w ? w.score : 0) + " pts. ¡Pide revancha y a darle vuelta! 🔥"; }
@@ -1138,6 +1507,7 @@ function renderEndNet(d){
     $("end-title").textContent = ok ? "🏆 ¡El equipo logró la meta!" : "🤝 Fin del cooperativo";
     $("end-detail").textContent = "Puntaje de equipo: " + d.teamScore + " pts (meta: " + d.teamGoal + "). " + (ok ? "¡Trabajo en equipo de campeonato!" : "Casi… ¡una revancha y la alcanzan!");
   }
+  if(d.matchCrowns && d.matchCrowns.length) $("end-detail").textContent += " 👑 Coronas de la partida: " + d.matchCrowns.map(c=> c.name + " (" + c.topic + ")").join(", ") + ".";
   if(d.xp) $("end-detail").textContent += xpLine(d.xp);
   $("btn-rematch").disabled = role !== "host";
   $("end-wait").classList.toggle("hidden", role==="host");
@@ -1172,12 +1542,26 @@ function onHostData(d){
   if(d.type==="busy"){ $("lobby-status").textContent = "⏳ Hay una ronda en curso. Espera aquí: entras en la siguiente partida."; }
   if(d.type==="full"){ banner("😕 Esa sala ya está llena (máximo " + MAX_PLAYERS + " jugadores). Pide que creen otra."); }
   if(d.type==="start"){ viewPlayers = d.players.map(p=>({key:p.key, name:p.name, active:true})); sesStart("net"); S.inGame = true; show("scr-game"); renderScoreboard(d.players, myKey); }
+  if(d.type==="spin"){
+    setRouletteButtons(false);
+    show("scr-roulette");
+    $("roulette-status").textContent = "🎡 Turno de " + (d.turnName || "un jugador") + "… girando la ruleta…";
+    buildWheelUI();
+    spinWheelTo(d.topic, null);
+  }
   if(d.type==="q"){
     guestStartedAt = Date.now();
-    guestQ = { t: d.topic, d: d.d || 2 };
+    guestQ = { t: d.topic, d: d.d || 2, type: d.qtype || "quiz" };
     renderScoreboard(viewPlayers.map(p=>({key:p.key, name:p.name, score:(viewPlayers._s||{})[p.key]||0, streak:0})), myKey);
-    paintQuestion({t:d.topic, q:d.q, o:d.opts, d:d.d||2}, d.i, d.total, true, idx=>{ if(hostConn && hostConn.open) hostConn.send({type:"ans", choice:idx, ms:Date.now()-guestStartedAt}); $("q-status").textContent = "Respuesta enviada. Esperando a los demás… ⏳"; });
-    $("q-status").textContent = "¡A responder rápido! ⏱️ La rapidez da puntos.";
+    const gq = {t:d.topic, q:d.q, o:d.opts, d:d.d||2, type:d.qtype||"quiz", items:d.items, a:d.a, accept:d.accept, c:0};
+    if(gq.type === "quiz" || gq.type === "vf"){ /* c real no viaja: se califica contra el reveal */ }
+    const isTurn = !d.turn || d.turn === myKey;
+    paintQuestion(gq, d.i, d.total, isTurn, (okAns, idx)=>{
+      const choice = (gq.type === "ord" || gq.type === "type") ? (okAns ? 0 : -1) : idx;
+      if(hostConn && hostConn.open) hostConn.send({type:"ans", choice, ms:Date.now()-guestStartedAt});
+      $("q-status").textContent = "Respuesta enviada. Esperando a los demás… ⏳";
+    });
+    $("q-status").textContent = d.turn ? (isTurn ? "🎡 ¡Tu turno! Responde tú." : "🎡 Turno de otro jugador: mira y aprende.") : "¡A responder rápido! ⏱️ La rapidez da puntos.";
     startTimerUI(QTIME);
   }
   if(d.type==="reveal"){
@@ -1186,7 +1570,7 @@ function onHostData(d){
     if(guestQ) sesAnswer(guestQ, !!(mine && mine.choice === d.correct));
     renderScoreboard(d.standings, myKey);
     $("q-status").textContent = !mine || mine.choice===-1 ? "⌛ No respondiste a tiempo." : (mine.choice===d.correct ? "✅ ¡Correcta! +" + mine.pts + " pts" : "❌ Esa no era. Revisa por qué 👇");
-    paintReveal({c:d.correct, why:d.why, tip:d.tip, slow:d.slow, fast:d.fast}, mine ? mine.choice : -1, d.cheer);
+    paintReveal({c:d.correct, type:d.qtype||"quiz", why:d.why, tip:d.tip, slow:d.slow, fast:d.fast}, mine ? mine.choice : -1, d.cheer);
     paintStandings(d.standings, myKey);
     $("btn-next").classList.add("hidden");
     $("wait-next").classList.remove("hidden");
@@ -1196,10 +1580,10 @@ function onHostData(d){
     let xpRes = null;
     try{
       const mineRow = d.standings.find(r=>r.key===myKey);
-      const wonG = d.mode==="duelo" ? d.winner===myKey : d.teamScore >= d.teamGoal;
+      const wonG = d.mode==="coop" ? d.teamScore >= d.teamGoal : (d.fmt === "equipos" ? (mineRow && d.winnerTeam === mineRow.team) : d.winner===myKey);
       xpRes = sesFinish(wonG, mineRow ? mineRow.score : 0);
     }catch(e){}
-    renderEndNet({mode:d.mode, standings:d.standings, winner:d.winner, teamScore:d.teamScore, teamGoal:d.teamGoal, xp:xpRes});
+    renderEndNet({mode:d.mode, standings:d.standings, winner:d.winner, teamScore:d.teamScore, teamGoal:d.teamGoal, matchCrowns:d.matchCrowns, xp:xpRes});
   }
 }
 
@@ -1231,6 +1615,7 @@ function buildEndTopics(){
 }
 buildEndTopics();
 document.querySelectorAll("[data-mode]").forEach(b=> b.onclick = ()=>{ document.querySelectorAll("[data-mode]").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); selMode = b.dataset.mode; });
+document.querySelectorAll("[data-fmt]").forEach(b=> b.onclick = ()=>{ document.querySelectorAll("[data-fmt]").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); selFmt = b.dataset.fmt; });
 
 /* ---------- Crear / unirse ---------- */
 $("btn-create").onclick = ()=>{
@@ -1289,15 +1674,422 @@ $("btn-join").onclick = ()=>{
   peer.on("error", e=> banner(e.type==="peer-unavailable" ? "❌ No se encontró esa sala. Revisa el código o pide a tu amigo que cree la sala de nuevo." : "⚠️ Error de conexión (" + e.type + "). Inténtalo otra vez."));
 };
 $("btn-start").onclick = ()=> hostStartGame(selSource, selMode);
-$("btn-rematch").onclick = ()=>{ if(role==="host") hostStartGame(proposedSource || lastSource || selSource, lastMode); };
+$("btn-rematch").onclick = ()=>{ if(role==="host"){ selFmt = lastFmt; hostStartGame(proposedSource || lastSource || selSource, lastMode); } };
 $("btn-home").onclick = ()=>{ location.href = location.pathname; };
 $("btn-lobby-home").onclick = ()=>{ location.href = location.pathname; };
 
+/* =================== ICONOS SVG POR CATEGORÍA (propios y ligeros) =================== */
+const CATICONS = {
+  "Matemáticas": '<svg class="catsvg" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="8.5" y1="7.5" x2="15.5" y2="7.5"/><circle cx="8.5" cy="12" r=".5" fill="#93c5fd"/><circle cx="12" cy="12" r=".5" fill="#93c5fd"/><circle cx="15.5" cy="12" r=".5" fill="#93c5fd"/><circle cx="8.5" cy="16" r=".5" fill="#93c5fd"/><circle cx="12" cy="16" r=".5" fill="#93c5fd"/><circle cx="15.5" cy="16" r=".5" fill="#93c5fd"/></svg>',
+  "Física": '<svg class="catsvg" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="1.8"><circle cx="12" cy="12" r="1.6" fill="#c4b5fd"/><ellipse cx="12" cy="12" rx="9" ry="3.8"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)"/></svg>',
+  "Química": '<svg class="catsvg" viewBox="0 0 24 24" fill="none" stroke="#86efac" stroke-width="2"><path d="M10 3h4M10 3v5l-5.2 9.4A2 2 0 0 0 6.6 20.5h10.8a2 2 0 0 0 1.8-3.1L14 8V3"/><line x1="8" y1="15" x2="16" y2="15"/></svg>',
+  "Español y ortografía": '<svg class="catsvg" viewBox="0 0 24 24" fill="none" stroke="#fdba74" stroke-width="2"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><line x1="14.5" y1="6.5" x2="17.5" y2="9.5"/></svg>',
+  "Comprensión lectora y literatura": '<svg class="catsvg" viewBox="0 0 24 24" fill="none" stroke="#f9a8d4" stroke-width="2"><path d="M12 6c-1.8-1.5-4-2-8-2v14c4 0 6.2.5 8 2 1.8-1.5 4-2 8-2V4c-4 0-6.2.5-8 2z"/><line x1="12" y1="6" x2="12" y2="20"/></svg>',
+  "Inglés": '<svg class="catsvg" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><line x1="3" y1="12" x2="21" y2="12"/></svg>',
+  "Mi set": '<svg class="catsvg" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg>'
+};
+function catIcon(t){ return CATICONS[t] || ""; }
+
+/* =================== MASCOTAS ORIGINALES (SVG) ===================
+   Personajes propios del juego: frijolitos con identidad de estudio.
+   mood: normal · happy · cheer · oops. acc: bata · gorra · matraz · libro · esteto · lentes · birrete · corona */
+function mascotSVG(mood, size, color, acc){
+  size = size || 54; color = color || "#8b5cf6"; acc = acc || "bata";
+  const eyes = mood === "cheer"
+    ? '<path d="M33 44 l3.5 -6 3.5 6 -6 -2.5z M60 44 l3.5 -6 3.5 6 -6 -2.5z" fill="#facc15" stroke="#1f2937" stroke-width="1.6"/>'
+    : '<circle cx="38" cy="42" r="4.2" fill="#1f2937"/><circle cx="62" cy="42" r="4.2" fill="#1f2937"/><circle cx="39.5" cy="40.5" r="1.4" fill="#fff"/><circle cx="63.5" cy="40.5" r="1.4" fill="#fff"/>';
+  const mouth = mood === "cheer" || mood === "happy"
+    ? '<path d="M38 58 q12 13 24 0" stroke="#1f2937" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    : mood === "oops"
+    ? '<path d="M39 63 q5.5 -5 11 0 q5.5 5 11 0" stroke="#1f2937" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+    : '<path d="M41 60 q9 7 18 0" stroke="#1f2937" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+  const arms = (mood === "cheer" || mood === "happy")
+    ? '<path d="M18 52 q-9 -8 -6 -17 M82 52 q9 -8 6 -17" stroke="' + color + '" stroke-width="7" fill="none" stroke-linecap="round"/>'
+    : '<path d="M18 56 q-8 3 -12 -2 M82 56 q8 3 12 -2" stroke="' + color + '" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  let accSvg = "";
+  if(acc === "bata") accSvg = '<path d="M30 76 h40 l5 16 a4 4 0 0 1 -4 5 H29 a4 4 0 0 1 -4 -5z" fill="#f8fafc"/><path d="M50 76 v14 M44 83 h12" stroke="#dc2626" stroke-width="3.4"/><rect x="76" y="30" width="5" height="20" rx="2" transform="rotate(24 78 40)" fill="#facc15" stroke="#a16207" stroke-width="1"/>';
+  else if(acc === "gorra") accSvg = '<path d="M26 26 a26 15 0 0 1 48 0z" fill="#1368ce"/><rect x="20" y="25" width="60" height="5" rx="2.5" fill="#0b4ea2"/>';
+  else if(acc === "matraz") accSvg = '<path d="M80 62 h7 M83.5 62 v6 l6 11 a3 3 0 0 1 -2.7 4.5 h-6.6 a3 3 0 0 1 -2.7 -4.5 l6 -11z" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>';
+  else if(acc === "libro") accSvg = '<path d="M68 66 c3 -2 7 -2.4 11 -2 v13 c-4 -.4 -8 0 -11 2z M68 66 c-3 -2 -7 -2.4 -11 -2 v13 c4 -.4 8 0 11 2z" fill="#f9a8d4" stroke="#be185d" stroke-width="1.6"/>';
+  else if(acc === "esteto") accSvg = '<path d="M34 78 q-6 12 6 14 q10 1.6 12 -8" stroke="#334155" stroke-width="3.4" fill="none"/><circle cx="53" cy="82" r="4.6" fill="#94a3b8" stroke="#334155" stroke-width="2"/>';
+  else if(acc === "lentes") accSvg = '<circle cx="38" cy="42" r="9" fill="none" stroke="#111827" stroke-width="2.6"/><circle cx="62" cy="42" r="9" fill="none" stroke="#111827" stroke-width="2.6"/><line x1="47" y1="42" x2="53" y2="42" stroke="#111827" stroke-width="2.6"/>';
+  else if(acc === "birrete") accSvg = '<path d="M24 24 L50 13 L76 24 L50 35z" fill="#1f2937"/><path d="M38 30 v9 q12 6 24 0 v-9" fill="#374151"/><line x1="76" y1="24" x2="76" y2="38" stroke="#facc15" stroke-width="3"/>';
+  else if(acc === "corona") accSvg = '<path d="M30 20 l7 9 13 -13 13 13 7 -9 -3.4 17 H33.4z" fill="#facc15" stroke="#a16207" stroke-width="1.6"/>';
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' + arms +
+    '<path d="M50 8 C71 8 83 25 83 47 C83 72 69 92 50 92 C31 92 17 72 17 47 C17 25 29 8 50 8Z" fill="' + color + '"/>' +
+    '<ellipse cx="50" cy="30" rx="17" ry="9" fill="#ffffff" opacity=".22"/>' + eyes + mouth + accSvg + "</svg>";
+}
+const MASCOT_GOOD = ["¡Esooo! 🎉","¡Correcta! Así se hace 💪","¡Muy bien! Esa era de examen 🎯","¡La traías dominada! 🔥"];
+const MASCOT_BAD = ["¡Casi! Esa era de las tramposas 😅","No pasa nada: lee el porqué, ahí está el truco 💡","¡Por poquito! La próxima es tuya","Esa confunde a cualquiera. A la siguiente 💪"];
+function setMascot(mood, text){
+  const box = $("q-mascot"); if(!box) return;
+  box.innerHTML = mascotSVG(mood, 52, "#8b5cf6", accFor(loadProfile())) + '<div class="bubble">' + esc(text || "") + "</div>";
+}
+function fillMascotLines(){
+  document.querySelectorAll("[data-mascot]").forEach(el=>{
+    el.innerHTML = mascotSVG("normal", 44, "#8b5cf6", accFor(loadProfile())) + '<div class="bubble">' + esc(el.dataset.mascot) + "</div>";
+  });
+  const em = $("end-mascot");
+  if(em) em.innerHTML = mascotSVG("cheer", 56, "#8b5cf6", accFor(loadProfile())) + '<div class="bubble">¡Partida terminada! Cada ronda te acerca a tu meta 🎯</div>';
+}
+
+/* =================== AUDIO WebAudio (sin archivos, $0) =================== */
+const SND = {
+  ctx: null,
+  muted: (function(){ try{ return localStorage.getItem("duelo_muted") === "1"; }catch(e){ return false; } })(),
+  ac(){
+    if(!this.ctx){ try{ this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+    if(this.ctx && this.ctx.state === "suspended"){ try{ this.ctx.resume(); }catch(e){} }
+    return this.ctx;
+  },
+  tone(freq, delay, dur, type, vol, slide){
+    const ctx = this.ctx; if(!ctx) return;
+    const t = ctx.currentTime + (delay || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  },
+  play(name){
+    if(this.muted) return;
+    if(!this.ac()) return;
+    if(name === "click") this.tone(620, 0, 0.06, "triangle", 0.06);
+    else if(name === "good"){ this.tone(523, 0, 0.1, "triangle", 0.13); this.tone(659, 0.07, 0.1, "triangle", 0.13); this.tone(784, 0.14, 0.16, "triangle", 0.14); }
+    else if(name === "bad"){ this.tone(233, 0, 0.16, "sine", 0.1, 185); }
+    else if(name === "streak"){ [660, 760, 880, 1046].forEach((f, i)=> this.tone(f, i * 0.05, 0.09, "square", 0.06)); }
+    else if(name === "fanfare"){ [523, 659, 784, 1046, 784, 1046].forEach((f, i)=> this.tone(f, i * 0.11, 0.17, "triangle", 0.13)); }
+    else if(name === "tick") this.tone(950, 0, 0.035, "square", 0.045);
+    else if(name === "flip") this.tone(420, 0, 0.09, "sine", 0.09, 740);
+    else if(name === "spin"){ for(let i = 0; i < 11; i++) this.tone(500 + i * 26, i * (0.1 + i * 0.016), 0.04, "square", 0.05); }
+  }
+};
+function sfx(name){ try{ SND.play(name); }catch(e){} }
+function toggleMute(){
+  SND.muted = !SND.muted;
+  try{ localStorage.setItem("duelo_muted", SND.muted ? "1" : "0"); }catch(e){}
+  if(!SND.muted) sfx("good");
+  renderProfile(); renderProfileFull();
+  toast(SND.muted ? "🔇 Sonidos apagados" : "🔊 Sonidos encendidos");
+}
+if(document.addEventListener){
+  document.addEventListener("pointerdown", ()=>{ try{ SND.ac(); }catch(e){} }, { once: true });
+  document.addEventListener("click", e=>{
+    const b = e.target && e.target.closest ? e.target.closest("button") : null;
+    if(b && !b.classList.contains("opt")) sfx("click");
+  });
+}
+
+/* =================== CONFETI LIGERO =================== */
+function confettiBurst(){
+  try{
+    const colors = ["#e21b3c","#1368ce","#d89e00","#26890c","#7c3aed","#facc15"];
+    for(let i = 0; i < 26; i++){
+      const d = document.createElement("div"); d.className = "confetto";
+      d.style.left = Math.random() * 100 + "vw";
+      d.style.background = colors[i % colors.length];
+      d.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
+      document.body.appendChild(d);
+      setTimeout(()=>{ try{ d.remove(); }catch(e){} }, 3400);
+    }
+  }catch(e){}
+}
+
+/* =================== RULETA (Clásico Preguntados) =================== */
+let wheelRot = 0;
+function buildWheelUI(){
+  const cats = TOPICS.slice(1);
+  const seg = 360 / cats.length;
+  const parts = cats.map((t, i)=> (TOPIC_COLORS[t] || "#475569") + " " + (i * seg) + "deg " + ((i + 1) * seg) + "deg").join(", ");
+  $("wheel").style.background = "conic-gradient(from " + (-seg / 2) + "deg, " + parts + ")";
+  $("roulette-legend").innerHTML = cats.map(t=> '<span style="background:' + (TOPIC_COLORS[t] || "#475569") + '">' + catIcon(t) + esc(t.split(" ")[0]) + "</span>").join("");
+}
+function spinWheelTo(topic, cb){
+  const cats = TOPICS.slice(1);
+  const idx = Math.max(0, cats.indexOf(topic));
+  const seg = 360 / cats.length;
+  const want = ((360 - (idx * seg + seg / 2)) % 360 + 360) % 360;
+  const cur = ((wheelRot % 360) + 360) % 360;
+  let delta = want - cur; if(delta < 0) delta += 360;
+  wheelRot += 360 * 3 + delta;
+  sfx("spin");
+  $("wheel").style.transform = "rotate(" + wheelRot + "deg)";
+  $("wheel-hub").innerHTML = "🎡<br>girando…";
+  setTimeout(()=>{ $("wheel-hub").innerHTML = "🎯<br>" + esc(topic.split(" ")[0]); if(cb) cb(); }, 2550);
+}
+function setRouletteButtons(solo){
+  ["btn-spin","btn-roulette-end","btn-roulette-home"].forEach(id=>{ const b = $(id); if(b) b.classList.toggle("hidden", !solo); });
+}
+/* --- Ruleta en SOLO --- */
+let RLT = null;
+function rltCrownsUI(){
+  const box = $("roulette-crowns"); if(!box || !RLT) return;
+  box.innerHTML = TOPICS.slice(1).map(t=>{ const n = RLT.counts[t] || 0; const got = n >= 3; return '<span class="crown' + (got ? " got" : "") + '">' + (got ? "👑 " : "🔒 ") + esc(t.split(" ")[0]) + " <small>" + Math.min(n, 3) + "/3</small></span>"; }).join("");
+}
+function rltStatus(msg){
+  $("roulette-status").textContent = msg || ("🎡 Gira la ruleta · Puntos: " + RLT.score + " · Preguntas: " + RLT.n + " · 3 aciertos de una categoría = su corona de la partida 👑");
+  rltCrownsUI();
+}
+function startRouletteSolo(){
+  RLT = { score:0, n:0, counts:{}, crowns:0, cur:null, timer:null, answered:false, myOk:false, myChoice:-1, myMs:0, spinning:false, done:false };
+  sesStart("ruleta");
+  S.inGame = true;
+  setRouletteButtons(true);
+  buildWheelUI();
+  show("scr-roulette");
+  rltStatus();
+}
+function rltSpin(){
+  if(!RLT || RLT.spinning) return;
+  const cats = TOPICS.slice(1);
+  const topic = cats[Math.floor(Math.random() * cats.length)];
+  RLT.spinning = true;
+  $("btn-spin").disabled = true;
+  spinWheelTo(topic, ()=>{ RLT.spinning = false; $("btn-spin").disabled = false; rltAsk(topic); });
+}
+function rltAsk(topic){
+  const pool = BANK.filter(q=> q.t === topic);
+  const q = pickProgressive(pool, 1, hostRankTier()).map(normalizeQ)[0];
+  if(!q){ show("scr-roulette"); return; }
+  RLT.cur = q; RLT.answered = false; RLT.myOk = false; RLT.myChoice = -1; RLT.startedAt = Date.now();
+  renderScoreboard([{key:"me", name: myNameVal(), score: RLT.score, streak: 0}], "me");
+  paintQuestion(q, RLT.n + 1, "🎡", true, (okAns, idx)=>{
+    RLT.answered = true; RLT.myOk = !!okAns;
+    RLT.myChoice = (q.type === "ord" || q.type === "type") ? (okAns ? 0 : -1) : idx;
+    RLT.myMs = Date.now() - RLT.startedAt;
+    clearTimeout(RLT.timer);
+    setTimeout(()=> rltReveal(), 350);
+  });
+  $("q-status").textContent = "🎡 Categoría: " + topic + " · ¡A responder!";
+  startTimerUI(QTIME);
+  clearTimeout(RLT.timer);
+  RLT.timer = setTimeout(()=>{ if(RLT && !RLT.answered) rltReveal(); }, QTIME * 1000);
+}
+function rltReveal(){
+  if(!RLT || !RLT.cur) return;
+  clearTimeout(RLT.timer); clearInterval(quizTimerInt);
+  const q = RLT.cur;
+  const ok = !!RLT.myOk;
+  let pts = 0;
+  if(ok){
+    pts = scorePoints(RLT.myMs || QTIME * 1000, QTIME);
+    RLT.score += pts;
+    RLT.counts[q.t] = (RLT.counts[q.t] || 0) + 1;
+    if(RLT.counts[q.t] === 3) RLT.crowns++;
+  }
+  sesAnswer(q, ok);
+  RLT.n++;
+  renderScoreboard([{key:"me", name: myNameVal(), score: RLT.score, streak: 0}], "me");
+  $("q-status").textContent = ok ? "✅ ¡Correcta! +" + pts + " pts" : (RLT.answered ? "❌ Esa no era. Revisa por qué 👇" : "⌛ Se acabó el tiempo.");
+  paintReveal(q, RLT.myChoice, ok && RLT.counts[q.t] === 3 ? "👑 ¡CORONA de " + q.t + " en esta partida!" : "");
+  $("wait-next").classList.add("hidden");
+  const nb = $("btn-next"); nb.classList.remove("hidden");
+  nb.textContent = "🎡 Volver a la ruleta";
+  nb.onclick = ()=>{ show("scr-roulette"); rltStatus(); };
+}
+function rltFinish(){
+  if(!RLT || RLT.done) return null;
+  RLT.done = true; S.inGame = false;
+  return sesFinish(RLT.crowns > 0, RLT.score);
+}
+function rltEnd(){
+  const res = rltFinish();
+  if(!RLT) return;
+  $("end-net").classList.add("hidden"); $("end-solo").classList.add("hidden");
+  $("end-title").textContent = "🎡 Fin del Clásico Preguntados";
+  const crownList = TOPICS.slice(1).filter(t=> (RLT.counts[t] || 0) >= 3);
+  $("end-detail").textContent = "Puntaje: " + RLT.score + " pts · Preguntas: " + RLT.n + (crownList.length ? " · 👑 Coronas de la partida: " + crownList.join(", ") : " · Sin coronas esta vez: junta 3 aciertos de una misma categoría.") + xpLine(res);
+  paintPodium([{key:"me", name: myNameVal(), score: RLT.score, streak: 0}], "me");
+  show("scr-end");
+}
+$("btn-spin").onclick = rltSpin;
+$("btn-roulette-end").onclick = rltEnd;
+$("btn-roulette-home").onclick = ()=>{ rltFinish(); show("scr-home"); };
+$("btn-roulette").onclick = ()=> startRouletteSolo();
+
+/* =================== NAVEGACIÓN FUSIONADA (4 pestañas) =================== */
+const TAB_OF = { "scr-home":"home", "scr-play":"play", "scr-lobby":"play", "scr-game":"play", "scr-end":"play", "scr-solo":"play", "scr-roulette":"play", "scr-onboarding":"home", "scr-minis":"learn", "scr-source":"learn", "scr-cards":"learn", "scr-learn":"learn", "scr-match":"learn", "scr-sets":"learn", "scr-editor":"learn", "scr-profile":"profile" };
+document.querySelectorAll("[data-tab]").forEach(b=> b.onclick = ()=>{
+  const t = b.dataset.tab;
+  if(t === "home") show("scr-home");
+  else if(t === "play") show("scr-play");
+  else if(t === "learn"){ buildLearnSource(); show("scr-minis"); }
+  else if(t === "profile"){ renderProfileFull(); show("scr-profile"); }
+});
+$("btn-goto-play").onclick = ()=> show("scr-play");
+$("btn-profile-home").onclick = ()=> show("scr-home");
+function renderHomeExtras(){
+  const box = $("home-continua"); if(!box) return;
+  const p = loadProfile(); const ob = p.onboarding;
+  const prog = aiProgress();
+  const nextLvl = Math.min(prog.unlocked, AI_LEVELS.length - 1);
+  const L = AI_LEVELS[nextLvl];
+  let h = "";
+  const phrase = !p.games ? "¡Hola! Soy tu guía. Toca JUGAR y arranca tu primera partida 🎮"
+    : (ob && ob.focus && ob.focus !== "De todo un poco") ? "Hoy reforzamos " + ob.focus + ". ¡Tú puedes! 💪"
+    : "Vas en " + RANKS[rankOf(p.xp)].e + " " + RANKS[rankOf(p.xp)].n + ". ¡A por el siguiente rango! 🚀";
+  h += '<div class="mascotline">' + mascotSVG("happy", 56, "#8b5cf6", accFor(p)) + '<div class="bubble">' + esc(phrase) + '</div><div style="display:flex;gap:2px">' + mascotSVG("normal", 34, "#3b82f6", "gorra") + mascotSVG("normal", 34, "#22c55e", "matraz") + mascotSVG("normal", 34, "#ec4899", "libro") + "</div></div>";
+  if(ob) h += '<p class="status" style="text-align:left;padding:4px 0">🎯 Tu meta: <b>' + esc(obLabel(ob.exam)) + "</b>" + (ob.focus ? " · Refuerzo: <b>" + esc(ob.focus) + "</b>" : "") + "</p>";
+  const method = ob && ob.method;
+  if(method === "tarjetas") h += '<button class="orange" id="cont-cards">🃏 Tu método: Tarjetas → practica con fichas de ' + esc((ob && ob.focus) || "De todo un poco") + "</button>";
+  else if(method === "competir") h += '<button class="green" id="cont-sala">🏆 Tu método: Competir → duelo y grupo en vivo (o reta a la IA en Jugar)</button>';
+  else if(method === "rapidas") h += '<button class="purple" id="cont-ia">⚡ Tu método: Preguntas rápidas → contra la IA · Nivel ' + (nextLvl + 1) + " " + L.emoji + " " + esc(L.name) + "</button>";
+  else if(ob && ob.style === "amigos") h += '<button class="green" id="cont-sala">👥 Recomendado para ti: juega con amigos en vivo</button>';
+  else h += '<button class="purple" id="cont-ia">🤖 ' + (ob ? "Recomendado para ti: " : "Sigue tu carrera: ") + "contra la IA · Nivel " + (nextLvl + 1) + " " + L.emoji + " " + esc(L.name) + (prog.wins[nextLvl] ? " (revancha)" : "") + "</button>";
+  h += '<button class="ghost" id="cont-learn">📚 Aprender: ' + esc((ob && ob.focus) || "De todo un poco") + "</button>";
+  box.innerHTML = h;
+  const bIA = $("cont-ia"); if(bIA) bIA.onclick = ()=>{ buildSoloScreen(); show("scr-solo"); };
+  const bSala = $("cont-sala"); if(bSala) bSala.onclick = ()=> show("scr-play");
+  const bC = $("cont-cards"); if(bC) bC.onclick = ()=>{ if(ob && ob.focus) learnSource = {kind:"bank", topic: ob.focus}; buildLearnSource(); show("scr-minis"); };
+  const bL = $("cont-learn"); if(bL) bL.onclick = ()=>{ if(ob && ob.focus) learnSource = {kind:"bank", topic: ob.focus}; buildLearnSource(); show("scr-minis"); };
+}
+function renderProfileFull(){
+  const box = $("profile-full"); if(!box) return;
+  const p = loadProfile();
+  const ri = rankOf(p.xp), R = RANKS[ri], next = RANKS[ri + 1];
+  let h = '<div class="prof" style="margin-top:0"><div class="prof-head"><span class="prof-em">' + R.e + '</span><div><div class="prof-rank">' + R.e + " " + esc(R.n) + '</div><div class="prof-sub">Nivel de jugador ' + (ri + 1) + " de " + RANKS.length + " · " + p.xp + " XP</div></div></div>";
+  if(next) h += '<div class="prog"><div class="progfill" style="width:' + Math.min(100, Math.round((p.xp - R.xp) / (next.xp - R.xp) * 100)) + '%"></div></div><div class="prof-sub">Te faltan <b>' + (next.xp - p.xp) + " XP</b> para " + next.e + " " + next.n + "</div>";
+  else h += '<div class="prof-sub">👑 ¡Rango máximo!</div>';
+  h += '<div class="prof-stats">🎮 Partidas: ' + p.games + " · 🏆 Ganadas: " + p.wins + " · ⭐ Mejor puntaje: " + p.best + "</div>";
+  h += '<label>👑 Coronas por categoría (10 aciertos acumulados de cada tema)</label><div class="crowns">';
+  TOPICS.slice(1).forEach(t=>{ const T = p.topics[t] || {ok:0, tot:0}; const has = T.ok >= CROWN_OK; h += '<span class="crown' + (has ? " got" : "") + '">' + catIcon(t) + (has ? "👑 " : "🔒 ") + esc(t.split(" ")[0]) + " <small>" + T.ok + "/" + CROWN_OK + "</small></span>"; });
+  h += "</div>";
+  const rows = TOPICS.slice(1).filter(t=> p.topics[t] && p.topics[t].tot > 0);
+  if(rows.length) h += '<label>📊 Tu dominio por tema</label><div class="prof-dom">' + rows.map(t=>{ const T = p.topics[t]; return '<div class="domrow"><span>' + catIcon(t) + esc(t) + '</span><b>' + Math.round(T.ok / T.tot * 100) + "%</b></div>"; }).join("") + "</div>";
+  h += "</div>";
+  const prog = aiProgress();
+  h += '<p class="status">🤖 Contra la IA: llevas desbloqueado hasta el nivel ' + (prog.unlocked + 1) + " de " + AI_LEVELS.length + ".</p>";
+  h += '<label>🏆 Mis premios (insignias y desbloqueables de la mascota)</label><div class="crowns">';
+  awardsOf(p).forEach(a=>{ h += '<span class="crown' + (a.got ? " got" : "") + '">' + (a.got ? a.e + " " : "🔒 ") + esc(a.n) + " <small>" + esc(a.d) + "</small></span>"; });
+  h += "</div>";
+  h += '<p class="status">🎩 Tu mascota hoy trae: <b>' + ({bata:"su bata de guía", gorra:"gorra de interno", esteto:"estetoscopio (¡primera corona!)", birrete:"birrete (3 coronas)", lentes:"lentes de especialista", corona:"¡la corona de Leyenda!"}[accFor(p)] || "su bata") + '</b> · Título actual: «' + RANK_TITLES[ri] + "»</p>";
+  h += '<button class="ghost" onclick="toggleMute()">' + (SND.muted ? "🔇 Sonido: apagado (toca para encender)" : "🔊 Sonido: encendido (toca para apagar)") + "</button>";
+  if(p.onboarding){
+    const mLbl = (OB_METHODS.find(m=> m[0] === p.onboarding.method) || [null,"🔀 Mixto: de todo"])[1];
+    h += '<p class="status">🎯 Tu encuesta: <b>' + esc(obLabel(p.onboarding.exam)) + "</b> · método: <b>" + esc(mLbl) + "</b> · estilo: <b>" + esc(p.onboarding.style) + "</b> · refuerzo: <b>" + esc(p.onboarding.focus || "—") + '</b></p><button class="ghost" id="btn-ob-change">✏️ Cambiar mis respuestas</button>';
+  } else {
+    h += '<button class="ghost" id="btn-ob-change">🎯 Hacer la encuesta inicial</button>';
+  }
+  box.innerHTML = h;
+  const b = $("btn-ob-change"); if(b) b.onclick = ()=> startOnboarding();
+}
+
+/* =================== APRENDER: una sola fuente + biblioteca =================== */
+let learnSource = {kind:"bank", topic:"De todo un poco"};
+const PLAT_SOURCE = "Temarios oficiales CENEVAL EXANI-II y UNAM (temas comunes)";
+function platSets(){
+  return TOPICS.slice(1).map(t=>({ topic: t, name: t + " — conceptos clave", pairs: PAIRS.filter(p=>p.t===t).length, qs: BANK.filter(q=>q.t===t).length }));
+}
+function renderPlatSets(){
+  const box = $("plat-sets"); if(!box) return;
+  box.innerHTML = platSets().map((s, i)=> '<div class="setrow"><div class="grow"><div class="nm">' + catIcon(s.topic) + esc(s.name) + '</div><div class="ds">🏛️ Set de la plataforma · ' + s.pairs + " fichas · " + s.qs + " reactivos · Fuente: " + PLAT_SOURCE + '</div></div><button class="iconbtn" data-plat="' + i + '">▶️</button></div>').join("");
+  if(box.querySelectorAll) box.querySelectorAll("[data-plat]").forEach(b=> b.onclick = ()=>{ const s = platSets()[+b.dataset.plat]; learnSource = {kind:"bank", topic: s.topic}; buildLearnSource(); toast("Fuente lista: " + s.name + " · elige el juego 👇"); });
+}
+function buildLearnSource(){
+  const bank = $("learn-bank-chips"); if(!bank) return;
+  bank.innerHTML = "";
+  TOPICS.forEach(t=>{
+    const b = document.createElement("button"); b.className = "chip" + (learnSource.kind==="bank" && learnSource.topic===t ? " sel" : ""); b.innerHTML = catIcon(t) + esc(t);
+    b.onclick = ()=>{ learnSource = {kind:"bank", topic:t}; buildLearnSource(); };
+    bank.appendChild(b);
+  });
+  const sets = $("learn-set-chips"); sets.innerHTML = "";
+  loadSets().forEach(st=>{
+    const b = document.createElement("button"); b.className = "chip" + (learnSource.kind==="set" && learnSource.set && learnSource.set.id===st.id ? " sel" : ""); b.textContent = "📚 " + st.name;
+    b.onclick = ()=>{ learnSource = {kind:"set", set:st}; buildLearnSource(); };
+    sets.appendChild(b);
+  });
+  renderPlatSets();
+}
+
+/* =================== ENCUESTA INICIAL (onboarding) =================== */
+const OB_EXAMS = [
+  { id:"medicina-uaem", label:"🩺 Medicina · UAEM · EXANI-II" },
+  { id:"unam", label:"🏛️ UNAM · examen de admisión" },
+  { id:"otro", label:"🎓 Otro examen de ingreso" }
+];
+function obLabel(id){ const f = OB_EXAMS.find(x=>x.id===id); return f ? f.label.replace(/^\S+\s/, "") : (id || ""); }
+let OB = null;
+function startOnboarding(){ OB = { step:0, exam:null, method:null, style:null, focus:null }; renderObStep(); show("scr-onboarding"); }
+const OB_METHODS = [
+  ["tarjetas","🃏 Tarjetas: memorizar tranquilo"],
+  ["rapidas","⚡ Preguntas rápidas: quiz directo"],
+  ["competir","🏆 Competir: duelos y grupo"],
+  ["mixto","🔀 Mixto: de todo"]
+];
+function renderObStep(){
+  const q = $("ob-q"), box = $("ob-opts"); if(!q || !box) return;
+  box.innerHTML = "";
+  $("ob-back-wrap").classList.toggle("hidden", OB.step === 0);
+  const mk = (label, cls, fn)=>{ const b = document.createElement("button"); b.className = cls; b.textContent = label; b.onclick = fn; box.appendChild(b); };
+  if(OB.step === 0){
+    $("ob-title").textContent = "👋 ¡Bienvenido!";
+    q.textContent = "Pregunta 1 de 4 · ¿Para qué examen estudias?";
+    OB_EXAMS.forEach(x=> mk(x.label, "purple", ()=>{ OB.exam = x.id; OB.step = 1; renderObStep(); }));
+  } else if(OB.step === 1){
+    $("ob-title").textContent = "📚 Tu método";
+    q.textContent = "Pregunta 2 de 4 · ¿Cómo te gusta estudiar?";
+    OB_METHODS.forEach(([id, label])=> mk(label, "purple", ()=>{ OB.method = id; OB.step = 2; renderObStep(); }));
+  } else if(OB.step === 2){
+    $("ob-title").textContent = "🎯 Tu estilo";
+    q.textContent = "Pregunta 3 de 4 · ¿Solo o acompañado?";
+    [["solo","🙋 Solo, a mi ritmo"],["amigos","👥 Con amigos, en vivo"],["mixto","🔀 Mixto: de todo un poco"]].forEach(([id, label])=> mk(label, "purple", ()=>{ OB.style = id; OB.step = 3; renderObStep(); }));
+  } else {
+    $("ob-title").textContent = "🔥 Tu primer refuerzo";
+    q.textContent = "Pregunta 4 de 4 · ¿Qué tema quieres reforzar primero?";
+    TOPICS.forEach(t=> mk(t, "orange", ()=>{ OB.focus = t; finishOnboarding(); }));
+  }
+}
+function finishOnboarding(){
+  const p = loadProfile();
+  p.onboarding = { exam: OB.exam, method: OB.method, style: OB.style, focus: OB.focus };
+  saveProfile(p);
+  if(OB.focus && OB.focus !== "De todo un poco"){ soloSource = {kind:"bank", topic: OB.focus}; learnSource = {kind:"bank", topic: OB.focus}; }
+  OB = null;
+  toast("🎯 ¡Listo! La app se adaptó a tu meta.");
+  show("scr-home");
+}
+$("btn-ob-skip").onclick = ()=>{
+  const p = loadProfile();
+  if(!p.onboarding){ p.onboarding = { exam:"otro", method:"mixto", style:"mixto", focus:"De todo un poco", skipped:true }; saveProfile(p); }
+  OB = null;
+  toast("¡A jugar! 🎮 Puedes hacer la encuesta cuando quieras desde tu Perfil.");
+  show("scr-home");
+};
+
+/* =================== CREAR DESDE MI APUNTE (todo en el navegador) =================== */
+function parseNotes(text){
+  const items = [];
+  const lines = String(text || "").split(/\r?\n/).map(l=> l.trim()).filter(Boolean);
+  let pendingQ = null;
+  const pushCard = (term, def)=>{ term = String(term).trim(); def = String(def).trim(); if(term.length >= 2 && def.length >= 2 && items.length < 60) items.push({kind:"card", term: term.slice(0, 200), def: def.slice(0, 400)}); };
+  lines.forEach(l=>{
+    const clean = l.replace(/^[-•*\d.)\s]+/, "");
+    const pm = clean.match(/^P[:.)]\s*(.+)/i);
+    const rm = clean.match(/^R[:.)]\s*(.+)/i);
+    if(pm){ pendingQ = pm[1]; return; }
+    if(rm && pendingQ){ pushCard(pendingQ, rm[1]); pendingQ = null; return; }
+    const m = clean.match(/^(.{2,120}?)\s*(?:—|–|=|:)\s*(.+)$/);
+    if(m) pushCard(m[1], m[2]);
+  });
+  return items;
+}
+
 renderProfile();
+fillMascotLines();
+buildWheelUI();
+
+/* Pantalla de carga breve + primera vez (encuesta) + PWA */
+setTimeout(()=>{ const sp = $("splash"); if(sp){ sp.classList.add("out"); setTimeout(()=>{ try{ sp.remove(); }catch(e){} }, 600); } }, 950);
+setTimeout(()=>{ if(!loadProfile().onboarding) startOnboarding(); }, 1250);
+if(typeof navigator !== "undefined" && "serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js"); }catch(e){} }
 
 // Link directo con ?sala=XXXXX
 const pre = new URLSearchParams(location.search).get("sala");
-if(pre){ $("inp-code").value = pre.toUpperCase(); banner("Te invitaron a una sala 🎉 Escribe tu nombre y toca «Unirme a la sala».", true); }
+if(pre){ $("inp-code").value = pre.toUpperCase(); banner("Te invitaron a una sala 🎉 Escribe tu nombre, ve a «Jugar» y toca «Unirme a la sala».", true); }
 </script>
 </body>
 </html>
