@@ -100,6 +100,19 @@
   .lvl .em { font-size: 34px; }
   .lvl.lock { opacity: .5; }
   .cheer { text-align: center; font-size: 18px; font-weight: 700; color: #facc15; margin: 10px 0; line-height: 1.45; }
+  /* Perfil y rangos (v2.1) */
+  .prof { background: #0f172a; border: 2px solid #334155; border-radius: 14px; padding: 14px; margin-top: 16px; }
+  .prof-head { display: flex; gap: 12px; align-items: center; }
+  .prof-em { font-size: 40px; }
+  .prof-rank { font-size: 20px; font-weight: 800; }
+  .prof-sub { font-size: 14px; color: #94a3b8; margin-top: 2px; line-height: 1.45; }
+  .crowns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .crown { background: #1e293b; border: 1px solid #334155; border-radius: 999px; padding: 5px 10px; font-size: 13px; color: #94a3b8; }
+  .crown.got { background: #713f12; border-color: #facc15; color: #fde68a; font-weight: 700; }
+  .crown small { opacity: .8; }
+  .prof-stats { font-size: 15px; color: #cbd5e1; margin-top: 12px; line-height: 1.5; }
+  .prof-dom { margin-top: 10px; border-top: 1px solid #334155; padding-top: 8px; }
+  .domrow { display: flex; justify-content: space-between; font-size: 14px; color: #cbd5e1; padding: 3px 0; }
   .confetti { text-align: center; font-size: 30px; letter-spacing: 6px; margin: 6px 0; }
 </style>
 </head>
@@ -115,6 +128,7 @@
   <div id="scr-home" class="card">
     <label>Tu nombre</label>
     <input id="inp-name" maxlength="20" placeholder="Ej. Jonathan">
+    <div id="profile-card" class="prof hidden"></div>
     <button class="purple" id="btn-solo">🤖 Jugar solo contra la IA (por niveles)</button>
     <button class="orange" id="btn-minis">🎲 Minijuegos estilo Quizlet</button>
     <button class="ghost" id="btn-sets">📚 Mis sets de estudio (crear y editar)</button>
@@ -285,7 +299,7 @@
 <script>
 "use strict";
 /* =================== Constantes y utilidades =================== */
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.1.0";
 const PREFIX = "dueloestudio-";
 const TOPICS = ["De todo un poco","Matemáticas","Física","Química","Español y ortografía","Comprensión lectora y literatura","Inglés"];
 const TOPIC_COLORS = {"Matemáticas":"#2563eb","Física":"#7c3aed","Química":"#16a34a","Español y ortografía":"#ea580c","Comprensión lectora y literatura":"#db2777","Inglés":"#0891b2","De todo un poco":"#475569","Mi set":"#b45309"};
@@ -303,6 +317,7 @@ const S = { inGame:false, pendingUpdate:false };
 function show(id){
   SCREENS.forEach(s=>$(s).classList.toggle("hidden", s!==id));
   window.scrollTo(0,0);
+  if(id==="scr-home") renderProfile();
   if((id==="scr-home"||id==="scr-end") && S.pendingUpdate) applyUpdate();
 }
 function banner(msg, info){
@@ -363,8 +378,124 @@ function questionsFor(source, n){
   let pool;
   if(source.kind==="set") pool = setToQuestions(source.set);
   else pool = source.topic==="De todo un poco" ? [...BANK] : BANK.filter(q=>q.t===source.topic);
-  return shuffle(pool).slice(0, Math.min(n, pool.length));
+  if(source.kind==="set") return shuffle(pool).slice(0, Math.min(n, pool.length));
+  return pickProgressive(pool, Math.min(n, pool.length), hostRankTier());
 }
+
+/* =================== PERFIL, XP, RANGOS Y CORONAS (v2.1) ===================
+   Progreso tipo «carrera» estilo Chess: todo se guarda en ESTE teléfono
+   (localStorage, sin cuentas). Juegues lo que juegues, sumas XP y subes de
+   rango a tu ritmo, aunque tu amigo no esté jugando. */
+const RANKS = [
+  { n:"Aspirante",        e:"🌱", xp:0    },
+  { n:"Estudiante",       e:"📖", xp:300  },
+  { n:"Practicante",      e:"🔬", xp:800  },
+  { n:"Interno",          e:"🩺", xp:1500 },
+  { n:"Residente",        e:"💉", xp:2500 },
+  { n:"Médico general",   e:"👨‍⚕️", xp:4000 },
+  { n:"Especialista",     e:"🎓", xp:6000 },
+  { n:"Leyenda del examen", e:"👑", xp:9000 }
+];
+const XP_BY_DIFF = {1:10, 2:15, 3:25};   // acertar una difícil vale más
+const CROWN_OK = 10;                      // aciertos acumulados por tema para ganar su corona
+function loadProfile(){
+  let p = null;
+  try{ p = JSON.parse(localStorage.getItem("duelo_profile")||"null"); }catch(e){}
+  if(!p || typeof p.xp !== "number") p = { name:"", xp:0, games:0, wins:0, best:0, topics:{}, crowns:{} };
+  p.topics = p.topics || {}; p.crowns = p.crowns || {};
+  return p;
+}
+function saveProfile(p){ localStorage.setItem("duelo_profile", JSON.stringify(p)); }
+function rankOf(xp){ let i = 0; RANKS.forEach((r,k)=>{ if(xp >= r.xp) i = k; }); return i; }
+function hostRankTier(){ return rankOf(loadProfile().xp); }
+
+/* Sesión de juego: acumula las respuestas para cobrar XP al final */
+let SES = null;
+function sesStart(mode){ SES = { mode: mode, answers: [] }; }
+function sesAnswer(q, ok){ if(SES && q) SES.answers.push({ t: q.t, d: q.d || 2, ok: !!ok }); }
+function sesFinish(won, score){
+  if(!SES) return null;
+  const p = loadProfile();
+  const oldRank = rankOf(p.xp);
+  let gain = 10; // solo por jugar la partida
+  SES.answers.forEach(a=>{
+    const T = p.topics[a.t] || (p.topics[a.t] = {ok:0, tot:0});
+    T.tot++; if(a.ok){ T.ok++; gain += XP_BY_DIFF[a.d] || 10; }
+  });
+  if(won) gain += 50;
+  p.xp += gain; p.games++; if(won) p.wins++;
+  if(typeof score === "number" && score > p.best) p.best = score;
+  const newCrowns = [];
+  TOPICS.slice(1).forEach(t=>{
+    const T = p.topics[t];
+    if(T && T.ok >= CROWN_OK && !p.crowns[t]){ p.crowns[t] = 1; newCrowns.push(t); }
+  });
+  saveProfile(p);
+  const nr = rankOf(p.xp);
+  const res = { gain, total: p.xp, rankUp: nr > oldRank ? RANKS[nr] : null, crowns: newCrowns };
+  SES = null;
+  return res;
+}
+function xpLine(res){
+  if(!res) return "";
+  let s = " ⭐ +" + res.gain + " XP (llevas " + res.total + ").";
+  if(res.rankUp) s += " 🎉🎉 ¡SUBISTE DE RANGO! Ahora eres " + res.rankUp.e + " " + res.rankUp.n + ". ¡A seguir, que se puede!";
+  res.crowns.forEach(t=>{ s += " 👑 ¡CORONA DE " + t.toUpperCase() + " GANADA! Dominas esa categoría."; });
+  return s;
+}
+function renderProfile(){
+  const box = $("profile-card"); if(!box) return;
+  const p = loadProfile();
+  const inp = $("inp-name");
+  if(inp && inp.value.trim()){ p.name = inp.value.trim(); saveProfile(p); }
+  else if(inp && p.name && !inp.value) inp.value = p.name;
+  const ri = rankOf(p.xp), R = RANKS[ri], next = RANKS[ri+1];
+  let h = '<div class="prof-head"><span class="prof-em">' + R.e + '</span><div><div class="prof-rank">' + R.e + " " + esc(R.n) + '</div><div class="prof-sub">Nivel de jugador ' + (ri+1) + " · " + p.xp + " XP · tu progreso se guarda en este teléfono</div></div></div>";
+  if(next){
+    const pct = Math.min(100, Math.round((p.xp - R.xp) / (next.xp - R.xp) * 100));
+    h += '<div class="prog"><div class="progfill" style="width:' + pct + '%"></div></div><div class="prof-sub">Te faltan <b>' + (next.xp - p.xp) + " XP</b> para " + next.e + " " + next.n + " — sigue jugando a tu ritmo, aunque tu amigo no esté. 💪</div>";
+  } else {
+    h += '<div class="prof-sub">👑 ¡Rango máximo! Eres la Leyenda del examen.</div>';
+  }
+  h += '<div class="crowns">';
+  TOPICS.slice(1).forEach(t=>{
+    const T = p.topics[t] || {ok:0, tot:0};
+    const has = T.ok >= CROWN_OK;
+    h += '<span class="crown' + (has ? " got" : "") + '">' + (has ? "👑 " : "🔒 ") + esc(t.split(" ")[0]) + " <small>" + T.ok + "/" + CROWN_OK + "</small></span>";
+  });
+  h += "</div>";
+  h += '<div class="prof-stats">🎮 Partidas: ' + p.games + " · 🏆 Ganadas: " + p.wins + " · ⭐ Mejor puntaje: " + p.best + "</div>";
+  const rows = TOPICS.slice(1).filter(t=> p.topics[t] && p.topics[t].tot > 0);
+  if(rows.length){
+    h += '<div class="prof-dom">' + rows.map(t=>{ const T = p.topics[t]; return '<div class="domrow"><span>' + esc(t) + '</span><b>' + Math.round(T.ok / T.tot * 100) + "%</b></div>"; }).join("") + "</div>";
+  }
+  box.innerHTML = h;
+  box.classList.remove("hidden");
+}
+
+/* =================== DIFICULTAD PROGRESIVA (v2.1) ===================
+   Dentro de cada ronda la dificultad escala: abre fácil, sube a media y
+   cierra difícil. Un jugador de rango alto arranca más arriba. En partidas
+   en vivo se usa el rango del ANFITRIÓN (su navegador reparte las preguntas). */
+function pickProgressive(pool, n, tier){
+  const byD = {1:[], 2:[], 3:[]};
+  pool.forEach(q=> (byD[q.d || 2]).push(q));
+  Object.keys(byD).forEach(k=> byD[k] = shuffle(byD[k]));
+  const used = new Set(), out = [];
+  for(let i = 0; i < n; i++){
+    let d = i < 2 ? 1 : (i < Math.ceil(n * 0.6) ? 2 : 3);
+    if(tier >= 4 && i >= 1) d = Math.min(3, d + 1);      // rango alto: arranca más arriba
+    else if(tier >= 2 && i >= Math.ceil(n * 0.6)) d = 3;  // rango medio: cierre todo difícil
+    let q = byD[d].find(x=> !used.has(x));
+    if(!q){ for(const dd of [2,1,3]){ q = (byD[dd] || []).find(x=> !used.has(x)); if(q) break; } }
+    if(q){ used.add(q); out.push(q); }
+  }
+  shuffle(pool).forEach(q=>{ if(out.length < n && !used.has(q)){ used.add(q); out.push(q); } });
+  return out;
+}
+/* Dificultad de los pares de minijuegos (para abrir fácil y subir) */
+PAIRS.forEach((p, i)=>{ if(!p.d) p.d = [1,2,1,2,3,2,1,3][i % 8]; });
+function byDiffAsc(pairs){ return shuffle(pairs).sort((a,b)=> (a.d||2) - (b.d||2)); }
 function scorePoints(ms, secs){
   // Acierto: 500 base + hasta 500 por rapidez (tiempo récord = más puntos)
   const frac = Math.max(0, 1 - (ms/(secs*1000)));
@@ -400,7 +531,7 @@ function startTimerUI(secs, onTick){
 function paintQuestion(q, i, total, canAnswer, onAnswer){
   show("scr-game");
   const chip = $("q-topic");
-  chip.textContent = q.t + " · Pregunta " + (i+1) + " de " + total;
+  chip.textContent = q.t + " · Pregunta " + (i+1) + " de " + total + (q.d ? " · " + (q.d===1 ? "🟢 Fácil" : q.d===2 ? "🟡 Media" : "🔴 Difícil") : "");
   chip.style.background = TOPIC_COLORS[q.t] || "#475569";
   $("q-text").textContent = q.q;
   $("q-reveal").classList.add("hidden");
@@ -481,6 +612,7 @@ function startAI(levelIdx){
   banner("");
   const L = AI_LEVELS[levelIdx];
   AI = { qs, i:0, level:L, levelIdx, myScore:0, aiScore:0, myStreak:0, aiStreak:0, plan:null, startedAt:0, timer:null, myChoice:-1, done:false };
+  sesStart("ia");
   S.inGame = true;
   aiSendQuestion();
 }
@@ -519,6 +651,7 @@ function aiReveal(){
   if(AI.myStreak>=3) myPts += 50;
   if(AI.aiStreak>=3) aiPts += 50;
   AI.myScore += myPts; AI.aiScore += aiPts;
+  sesAnswer(q, AI.myChoice === q.c);
   renderScoreboard(aiRows(), "me");
   const mine = AI.myChoice === q.c;
   $("q-status").textContent = mine ? "✅ ¡Correcta! +" + myPts + " pts" : (AI.myChoice===-1 ? "⌛ No respondiste a tiempo." : "❌ Esa no era. Revisa por qué 👇");
@@ -548,7 +681,8 @@ function aiEnd(){
   }
   $("end-net").classList.add("hidden"); $("end-solo").classList.remove("hidden");
   $("end-title").textContent = won ? "🏆 ¡Le ganaste a la IA!" : (tie ? "🤝 ¡Empate con la IA!" : "🤖 La IA ganó esta vez… ¡la revancha es tuya!");
-  $("end-detail").textContent = "Nivel " + (AI.levelIdx+1) + " · " + AI.level.name + " — Tú: " + AI.myScore + " pts · IA: " + AI.aiScore + " pts." + unlockedMsg;
+  const xpRes = sesFinish(won, AI.myScore);
+  $("end-detail").textContent = "Nivel " + (AI.levelIdx+1) + " · " + AI.level.name + " — Tú: " + AI.myScore + " pts · IA: " + AI.aiScore + " pts." + unlockedMsg + xpLine(xpRes);
   paintPodium(aiRows(), "me");
   $("btn-levelup").classList.toggle("hidden", !(won && AI.levelIdx < AI_LEVELS.length-1));
   show("scr-end");
@@ -596,7 +730,8 @@ $("btn-source-home").onclick = ()=> show("scr-minis");
 /* ---------- Tarjetas (flashcards) ---------- */
 let FC = null;
 function startCards(pairs, source){
-  FC = { deck: shuffle(pairs), i:0, known:0, unknown:[], total:pairs.length, flipped:false };
+  FC = { deck: byDiffAsc(pairs), i:0, known:0, unknown:[], total:pairs.length, flipped:false };
+  sesStart("mini");
   show("scr-cards"); fcShow();
 }
 function fcShow(){
@@ -610,9 +745,14 @@ $("flip").onclick = ()=>{ FC.flipped = !FC.flipped; $("flip").classList.toggle("
 function fcRate(known){
   if(!FC) return;
   const c = FC.deck[FC.i];
+  if(!SES) sesStart("mini");
+  sesAnswer({t: c.t, d: c.d || 1}, known);
   if(known) FC.known++; else FC.unknown.push(c);
   FC.i++;
   if(FC.i >= FC.deck.length){
+    const res = sesFinish(false, FC.known * 10);
+    if(res) toast("⭐ +" + res.gain + " XP" + (res.rankUp ? " · 🎉 ¡Subiste de rango!" : ""));
+    if(FC.unknown.length) sesStart("mini");
     $("cards-prog").style.width = "100%";
     if(FC.unknown.length){
       $("cards-status").innerHTML = "🎉 Terminaste la vuelta: dominaste " + FC.known + " de " + FC.total + ". Te faltan " + FC.unknown.length + ".";
@@ -639,12 +779,15 @@ $("btn-cards-home").onclick = ()=> show("scr-home");
 /* ---------- Aprender (adaptativo) ---------- */
 let LN = null;
 function startLearn(pairs, source){
-  LN = { items: shuffle(pairs).map(p=>({p, streak:0})), total:pairs.length, mastered:0, attempts:0, correct:0, current:null, pool:pairs };
+  LN = { items: byDiffAsc(pairs).map(p=>({p, streak:0})), total:pairs.length, mastered:0, attempts:0, correct:0, current:null, pool:pairs, done:false };
+  sesStart("mini");
   show("scr-learn"); learnNext();
 }
 function learnNext(){
   if(!LN.items.length){
-    $("learn-status").innerHTML = "🏆 ¡Dominaste todo! Aciertos: " + LN.correct + " de " + LN.attempts + " intentos.";
+    let xpMsg = "";
+    if(!LN.done){ LN.done = true; const res = sesFinish(false, LN.correct * 10); if(res) xpMsg = " ⭐ +" + res.gain + " XP" + (res.rankUp ? " · 🎉 ¡Subiste de rango a " + res.rankUp.e + " " + res.rankUp.n + "!" : ""); }
+    $("learn-status").innerHTML = "🏆 ¡Dominaste todo! Aciertos: " + LN.correct + " de " + LN.attempts + " intentos." + xpMsg;
     $("learn-q").textContent = "🎉 ¡Tema dominado! Lo que fallabas ya no te falla.";
     $("learn-opts").innerHTML = ""; $("learn-fb").textContent = "";
     $("learn-prog").style.width = "100%";
@@ -662,6 +805,7 @@ function learnNext(){
     const b = document.createElement("button"); b.className = "opt"; b.textContent = txt;
     b.onclick = ()=>{
       LN.attempts++;
+      sesAnswer({t: it.p.t, d: it.p.d || 2}, txt === it.p.def);
       [...box.children].forEach(x=>{ x.disabled = true; if(x.textContent===it.p.def) x.classList.add("good"); });
       if(txt === it.p.def){
         LN.correct++; it.streak++;
@@ -686,6 +830,7 @@ function startMatch(pairs, source){
   const chosen = shuffle(pairs).slice(0, 6);
   const key = source.kind==="set" ? "set:" + source.set.id : "bank:" + source.topic;
   MT = { pairs: chosen, sel:null, matched:0, start: Date.now(), key, lock:false };
+  sesStart("mini");
   const tiles = [];
   chosen.forEach((p,idx)=>{ tiles.push({id:idx, side:"term", text:p.term}); tiles.push({id:idx, side:"def", text:p.def}); });
   MT.tiles = shuffle(tiles);
@@ -718,14 +863,17 @@ function matchTap(ti){
   if(MT.sel===ti){ MT.sel = null; matchRender(); return; }
   const first = MT.tiles[MT.sel];
   if(first.id === tile.id && first.side !== tile.side){
-    first.done = true; tile.done = true; MT.matched++; MT.sel = null; matchRender();
+    first.done = true; tile.done = true; MT.matched++; MT.sel = null;
+    const pr = MT.pairs[first.id]; sesAnswer({t: pr.t, d: pr.d || 1}, true);
+    matchRender();
     if(MT.matched >= MT.pairs.length){
       clearInterval(startMatch._t);
       const secs = ((Date.now()-MT.start)/1000).toFixed(1);
       const all = matchBest();
       const prev = all[MT.key];
       if(!prev || parseFloat(secs) < parseFloat(prev)){ all[MT.key] = secs; localStorage.setItem("duelo_match", JSON.stringify(all)); }
-      $("match-status").innerHTML = "🏆 ¡Completado en " + secs + " s!" + (prev && parseFloat(secs) >= parseFloat(prev) ? " Tu récord sigue en " + prev + " s." : " ¡Nuevo récord! 🎉");
+      const res = sesFinish(false, 100);
+      $("match-status").innerHTML = "🏆 ¡Completado en " + secs + " s!" + (prev && parseFloat(secs) >= parseFloat(prev) ? " Tu récord sigue en " + prev + " s." : " ¡Nuevo récord! 🎉") + (res ? " ⭐ +" + res.gain + " XP" : "");
       toast("¡Combinar completado en " + secs + " s! 🏆");
     }
   } else {
@@ -869,6 +1017,7 @@ let selMode = "duelo";
 let lastSource = null, lastMode = "duelo", proposedSource = null;
 let G = null;                 // partida del anfitrión
 let guestStartedAt = 0;
+let guestQ = null;            // pregunta actual del invitado (para su XP)
 
 function activePlayers(){ return players.filter(p=>p.active); }
 function standingsSnap(){ return players.map(p=>({key:p.key, name:p.name, score:p.score, streak:p.streak})); }
@@ -898,6 +1047,7 @@ function hostStartGame(source, mode){
   players.forEach(p=>{ p.score = 0; p.streak = 0; });
   G = { qs, i:0, mode, source, answers:{}, timer:null, startedAt:0 };
   lastSource = source; lastMode = mode; proposedSource = null;
+  sesStart("net");
   S.inGame = true;
   broadcast({type:"start", mode, total:qs.length, players:standingsSnap()});
   viewPlayers = players.map(p=>({key:p.key, name:p.name, active:p.active}));
@@ -906,7 +1056,7 @@ function hostStartGame(source, mode){
 function hostSendQ(){
   const q = G.qs[G.i];
   G.answers = {}; G.startedAt = Date.now();
-  broadcast({type:"q", i:G.i, total:G.qs.length, topic:q.t, q:q.q, opts:q.o});
+  broadcast({type:"q", i:G.i, total:G.qs.length, topic:q.t, d:q.d||2, q:q.q, opts:q.o});
   renderScoreboard(standingsSnap(), "host");
   paintQuestion(q, G.i, G.qs.length, true, idx=> hostAnswer("host", idx, Date.now()-G.startedAt));
   $("q-status").textContent = G.mode==="coop" ? "🤝 Cooperativo: todos responden y suman como equipo." : "⚔️ Todos responden la misma pregunta… ¡rápido, que la rapidez da puntos!";
@@ -935,6 +1085,8 @@ function hostReveal(){
     p.score += pts;
     results[p.key] = {choice: a ? a.choice : -1, pts, streak:p.streak};
   });
+  const myA = G.answers.host;
+  sesAnswer(q, !!(myA && myA.choice === q.c));
   const standings = standingsSnap().sort((a,b)=>b.score-a.score);
   const hot = standings.find(r=>r.streak>=3);
   const cheer = hot ? "🔥 ¡" + hot.name + " lleva racha de " + hot.streak + " aciertos!" : CHEERS[Math.floor(Math.random()*CHEERS.length)];
@@ -965,7 +1117,10 @@ function hostEnd(){
     winner = standings.length>1 && standings[0].score === standings[1].score ? "empate" : (standings[0] ? standings[0].key : null);
   }
   broadcast({type:"end", mode:G.mode, standings, winner, teamScore, teamGoal});
-  renderEndNet({mode:G.mode, standings, winner, teamScore, teamGoal});
+  const hostRow = standings.find(r=>r.key==="host");
+  const hostWon = G.mode==="duelo" ? winner==="host" : teamScore >= teamGoal;
+  const xpRes = sesFinish(hostWon, hostRow ? hostRow.score : 0);
+  renderEndNet({mode:G.mode, standings, winner, teamScore, teamGoal, xp:xpRes});
   G = null; S.inGame = false;
 }
 
@@ -983,6 +1138,7 @@ function renderEndNet(d){
     $("end-title").textContent = ok ? "🏆 ¡El equipo logró la meta!" : "🤝 Fin del cooperativo";
     $("end-detail").textContent = "Puntaje de equipo: " + d.teamScore + " pts (meta: " + d.teamGoal + "). " + (ok ? "¡Trabajo en equipo de campeonato!" : "Casi… ¡una revancha y la alcanzan!");
   }
+  if(d.xp) $("end-detail").textContent += xpLine(d.xp);
   $("btn-rematch").disabled = role !== "host";
   $("end-wait").classList.toggle("hidden", role==="host");
   show("scr-end");
@@ -1015,17 +1171,19 @@ function onHostData(d){
   if(d.type==="lobby"){ viewPlayers = d.players; renderLobbyPlayers(); }
   if(d.type==="busy"){ $("lobby-status").textContent = "⏳ Hay una ronda en curso. Espera aquí: entras en la siguiente partida."; }
   if(d.type==="full"){ banner("😕 Esa sala ya está llena (máximo " + MAX_PLAYERS + " jugadores). Pide que creen otra."); }
-  if(d.type==="start"){ viewPlayers = d.players.map(p=>({key:p.key, name:p.name, active:true})); S.inGame = true; show("scr-game"); renderScoreboard(d.players, myKey); }
+  if(d.type==="start"){ viewPlayers = d.players.map(p=>({key:p.key, name:p.name, active:true})); sesStart("net"); S.inGame = true; show("scr-game"); renderScoreboard(d.players, myKey); }
   if(d.type==="q"){
     guestStartedAt = Date.now();
+    guestQ = { t: d.topic, d: d.d || 2 };
     renderScoreboard(viewPlayers.map(p=>({key:p.key, name:p.name, score:(viewPlayers._s||{})[p.key]||0, streak:0})), myKey);
-    paintQuestion({t:d.topic, q:d.q, o:d.opts}, d.i, d.total, true, idx=>{ if(hostConn && hostConn.open) hostConn.send({type:"ans", choice:idx, ms:Date.now()-guestStartedAt}); $("q-status").textContent = "Respuesta enviada. Esperando a los demás… ⏳"; });
+    paintQuestion({t:d.topic, q:d.q, o:d.opts, d:d.d||2}, d.i, d.total, true, idx=>{ if(hostConn && hostConn.open) hostConn.send({type:"ans", choice:idx, ms:Date.now()-guestStartedAt}); $("q-status").textContent = "Respuesta enviada. Esperando a los demás… ⏳"; });
     $("q-status").textContent = "¡A responder rápido! ⏱️ La rapidez da puntos.";
     startTimerUI(QTIME);
   }
   if(d.type==="reveal"){
     viewPlayers._s = {}; d.standings.forEach(r=> viewPlayers._s[r.key] = r.score);
     const mine = d.results[myKey];
+    if(guestQ) sesAnswer(guestQ, !!(mine && mine.choice === d.correct));
     renderScoreboard(d.standings, myKey);
     $("q-status").textContent = !mine || mine.choice===-1 ? "⌛ No respondiste a tiempo." : (mine.choice===d.correct ? "✅ ¡Correcta! +" + mine.pts + " pts" : "❌ Esa no era. Revisa por qué 👇");
     paintReveal({c:d.correct, why:d.why, tip:d.tip, slow:d.slow, fast:d.fast}, mine ? mine.choice : -1, d.cheer);
@@ -1033,7 +1191,16 @@ function onHostData(d){
     $("btn-next").classList.add("hidden");
     $("wait-next").classList.remove("hidden");
   }
-  if(d.type==="end"){ viewPlayers._s = null; renderEndNet(d); }
+  if(d.type==="end"){
+    viewPlayers._s = null;
+    let xpRes = null;
+    try{
+      const mineRow = d.standings.find(r=>r.key===myKey);
+      const wonG = d.mode==="duelo" ? d.winner===myKey : d.teamScore >= d.teamGoal;
+      xpRes = sesFinish(wonG, mineRow ? mineRow.score : 0);
+    }catch(e){}
+    renderEndNet({mode:d.mode, standings:d.standings, winner:d.winner, teamScore:d.teamScore, teamGoal:d.teamGoal, xp:xpRes});
+  }
 }
 
 /* ---------- Lobby: chips de fuente y modo ---------- */
@@ -1125,6 +1292,8 @@ $("btn-start").onclick = ()=> hostStartGame(selSource, selMode);
 $("btn-rematch").onclick = ()=>{ if(role==="host") hostStartGame(proposedSource || lastSource || selSource, lastMode); };
 $("btn-home").onclick = ()=>{ location.href = location.pathname; };
 $("btn-lobby-home").onclick = ()=>{ location.href = location.pathname; };
+
+renderProfile();
 
 // Link directo con ?sala=XXXXX
 const pre = new URLSearchParams(location.search).get("sala");
