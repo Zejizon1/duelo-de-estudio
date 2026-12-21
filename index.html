@@ -3,36 +3,49 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Duelo de Estudio — Juega en vivo con un amigo</title>
+<title>Duelo de Estudio — Juega solo o con amigos en vivo</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="questions.js"></script>
+<script src="pairs.js"></script>
+<script src="levels.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; padding: 16px; }
   .wrap { max-width: 640px; margin: 0 auto; }
   h1 { font-size: 28px; text-align: center; margin: 12px 0 4px; }
+  h2 { font-size: 22px; margin-bottom: 10px; }
   .sub { text-align: center; color: #94a3b8; font-size: 16px; margin-bottom: 20px; }
-  .card { background: #1e293b; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+  .card { background: #1e293b; border-radius: 16px; padding: 20px; margin-bottom: 16px; animation: fadein .25s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   label { display: block; font-size: 15px; color: #cbd5e1; margin: 12px 0 6px; }
-  input, select { width: 100%; font-size: 19px; padding: 13px; border-radius: 10px; border: 2px solid #334155; background: #0f172a; color: #f1f5f9; }
-  button { width: 100%; font-size: 19px; font-weight: 700; padding: 15px; border-radius: 12px; border: none; cursor: pointer; margin-top: 12px; background: #2563eb; color: #fff; }
+  input, select, textarea { width: 100%; font-size: 18px; padding: 13px; border-radius: 10px; border: 2px solid #334155; background: #0f172a; color: #f1f5f9; font-family: inherit; }
+  textarea { min-height: 90px; resize: vertical; }
+  button { width: 100%; font-size: 19px; font-weight: 700; padding: 15px; border-radius: 12px; border: none; cursor: pointer; margin-top: 12px; background: #2563eb; color: #fff; transition: transform .08s ease, background .15s ease; }
+  button:active { transform: scale(.98); }
   button.green { background: #16a34a; }
+  button.purple { background: #7c3aed; }
+  button.orange { background: #ea580c; }
   button.ghost { background: #334155; }
+  button.small { width: auto; font-size: 15px; padding: 9px 13px; margin-top: 0; }
   button:disabled { opacity: .45; }
   .code { font-size: 44px; font-weight: 800; letter-spacing: 6px; text-align: center; color: #facc15; margin: 8px 0; }
   .hidden { display: none !important; }
-  .scorebar { display: flex; gap: 10px; margin-bottom: 14px; }
-  .score { flex: 1; background: #1e293b; border-radius: 12px; padding: 12px; text-align: center; }
-  .score .nm { font-size: 15px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .score .pt { font-size: 30px; font-weight: 800; }
-  .me { outline: 2px solid #2563eb; }
+  .scorebar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .score { display: flex; justify-content: space-between; align-items: center; background: #1e293b; border-radius: 12px; padding: 10px 14px; }
+  .score .nm { font-size: 16px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .score .pt { font-size: 24px; font-weight: 800; }
+  .score.me { outline: 2px solid #2563eb; }
+  .score.lead { outline: 2px solid #facc15; }
   .qtext { font-size: 21px; line-height: 1.55; white-space: pre-line; background: #0f172a; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
-  .topic { display: inline-block; background: #7c3aed; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
-  .opt { background: #334155; text-align: left; font-weight: 600; }
+  .topic { display: inline-block; border-radius: 999px; padding: 5px 13px; font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #fff; }
+  .opt { background: #334155; text-align: left; font-weight: 600; animation: fadein .2s ease; }
   .opt.sel { background: #2563eb; }
   .opt.good { background: #16a34a !important; }
   .opt.bad { background: #dc2626 !important; }
-  .timer { font-size: 17px; text-align: center; color: #facc15; font-weight: 700; margin-bottom: 10px; }
+  .opt:disabled { opacity: .92; }
+  .timerbar { height: 12px; background: #334155; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+  .timerfill { height: 100%; background: #facc15; border-radius: 999px; transition: width .25s linear; }
+  .timer { font-size: 17px; text-align: center; color: #facc15; font-weight: 700; margin-bottom: 8px; }
   .why { font-size: 17px; line-height: 1.55; }
   .why b { color: #4ade80; }
   .tip { background: #422006; border-radius: 10px; padding: 12px; font-size: 16px; margin-top: 12px; line-height: 1.5; }
@@ -40,69 +53,118 @@
   .status { text-align: center; font-size: 17px; color: #cbd5e1; padding: 10px; line-height: 1.5; }
   .banner { background: #7f1d1d; border-radius: 12px; padding: 14px; font-size: 17px; text-align: center; margin-bottom: 14px; line-height: 1.5; }
   .banner.info { background: #1e3a5f; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; background: #facc15; color: #111827; font-weight: 700; font-size: 16px; padding: 12px 18px; border-radius: 999px; z-index: 50; box-shadow: 0 6px 24px rgba(0,0,0,.5); text-align: center; max-width: 92vw; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .chip { flex: 1 1 30%; background: #334155; font-size: 16px; padding: 12px 6px; margin-top: 0; }
   .chip.sel { background: #7c3aed; }
   .big { font-size: 24px; text-align: center; font-weight: 800; margin: 10px 0; line-height: 1.4; }
   a.wa { display: block; text-align: center; background: #16a34a; color: #fff; font-size: 18px; font-weight: 700; padding: 14px; border-radius: 12px; margin-top: 12px; text-decoration: none; }
   .small { font-size: 14px; color: #94a3b8; text-align: center; margin-top: 10px; line-height: 1.5; }
+  .plist { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .pchip { background: #0f172a; border: 2px solid #334155; border-radius: 999px; padding: 8px 14px; font-size: 16px; font-weight: 600; }
+  .pchip.me { border-color: #2563eb; }
+  .stand { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 16px; }
+  .stand td, .stand th { padding: 8px 6px; border-bottom: 1px solid #334155; text-align: left; }
+  .stand .r { text-align: right; font-weight: 800; }
+  .podium { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  .pod { display: flex; justify-content: space-between; background: #0f172a; border-radius: 12px; padding: 12px 16px; font-size: 18px; font-weight: 700; }
+  .pod.first { background: #713f12; outline: 2px solid #facc15; font-size: 20px; }
+  /* Flashcards */
+  .flipwrap { perspective: 1200px; margin: 14px 0; }
+  .flip { position: relative; width: 100%; min-height: 230px; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.4,.1,.2,1); cursor: pointer; }
+  .flip.flipped { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 22px; line-height: 1.5; overflow-y: auto; }
+  .face.front { background: #1e3a5f; }
+  .face.back { background: #14532d; transform: rotateY(180deg); }
+  .face .tag { font-size: 13px; font-weight: 700; letter-spacing: 1px; color: #93c5fd; margin-bottom: 10px; }
+  .face.back .tag { color: #86efac; }
+  .rowbtns { display: flex; gap: 10px; }
+  .rowbtns button { flex: 1; }
+  /* Combinar */
+  .matchgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .tile { background: #334155; border-radius: 12px; padding: 14px 10px; font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; line-height: 1.4; transition: all .15s ease; min-height: 64px; display: flex; align-items: center; justify-content: center; }
+  .tile.sel { background: #2563eb; transform: scale(1.03); }
+  .tile.done { background: #14532d; color: #86efac; pointer-events: none; opacity: .75; }
+  .tile.shake { animation: shake .3s ease; background: #7f1d1d; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .prog { height: 12px; background: #334155; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+  .progfill { height: 100%; background: #22c55e; transition: width .3s ease; }
+  /* Sets */
+  .setrow, .itemrow { display: flex; align-items: center; gap: 8px; background: #0f172a; border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .setrow .grow, .itemrow .grow { flex: 1; min-width: 0; }
+  .setrow .nm, .itemrow .tx { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .setrow .ds, .itemrow .ds { font-size: 14px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iconbtn { width: auto; padding: 9px 11px; font-size: 16px; margin-top: 0; background: #334155; }
+  .iconbtn.red { background: #7f1d1d; }
+  .lvl { display: flex; gap: 12px; align-items: center; background: #0f172a; border-radius: 12px; padding: 14px; margin-top: 10px; }
+  .lvl .em { font-size: 34px; }
+  .lvl.lock { opacity: .5; }
+  .cheer { text-align: center; font-size: 18px; font-weight: 700; color: #facc15; margin: 10px 0; line-height: 1.45; }
+  .confetti { text-align: center; font-size: 30px; letter-spacing: 6px; margin: 6px 0; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>⚔️ Duelo de Estudio</h1>
-  <p class="sub">Compite o coopera en vivo con un amigo · EXANI-II y UNAM</p>
+  <p class="sub">Solo contra la IA, minijuegos y salas en vivo con amigos · EXANI-II y UNAM</p>
 
   <div id="banner" class="banner hidden"></div>
+  <div id="toast" class="toast hidden"></div>
 
   <!-- INICIO -->
   <div id="scr-home" class="card">
     <label>Tu nombre</label>
     <input id="inp-name" maxlength="20" placeholder="Ej. Jonathan">
-    <button class="green" id="btn-create">🏠 Crear sala nueva</button>
-    <label>…o únete con el código de tu amigo</label>
+    <button class="purple" id="btn-solo">🤖 Jugar solo contra la IA (por niveles)</button>
+    <button class="orange" id="btn-minis">🎲 Minijuegos estilo Quizlet</button>
+    <button class="ghost" id="btn-sets">📚 Mis sets de estudio (crear y editar)</button>
+    <label style="margin-top:22px">👥 Jugar con amigos en vivo</label>
+    <button class="green" id="btn-create">🏠 Crear sala (hasta 8 jugadores)</button>
+    <label>…o únete con el código de un amigo</label>
     <input id="inp-code" maxlength="5" placeholder="Código de 5 letras" style="text-transform:uppercase">
     <button id="btn-join">🔗 Unirme a la sala</button>
-    <p class="small">Gratis, sin cuentas. Cada quien desde su celular, donde esté.</p>
+    <p class="small">Gratis, sin cuentas. Cada quien desde su celular, donde esté.<br>Versión <span id="ver-label"></span> · se actualiza sola ✨</p>
   </div>
 
   <!-- SALA DE ESPERA -->
   <div id="scr-lobby" class="card hidden">
-    <p class="status">Código de la sala:</p>
+    <p class="status">Código de la sala (compártelo como PIN):</p>
     <div class="code" id="lobby-code">·····</div>
     <a class="wa hidden" id="wa-link" target="_blank" rel="noopener">📲 Compartir por WhatsApp</a>
-    <p class="status" id="lobby-status">Esperando a que entre tu amigo…</p>
+    <p class="status" id="lobby-status">Esperando jugadores…</p>
+    <div class="plist" id="lobby-players"></div>
     <div id="host-panel" class="hidden">
-      <label>Tema de la ronda (o elige «De todo un poco»)</label>
-      <div class="chips" id="topic-chips"></div>
+      <label>Fuente de preguntas</label>
+      <div class="chips" id="source-chips"></div>
       <label>Modo</label>
       <div class="chips">
-        <button class="chip sel" data-mode="duelo">⚔️ Duelo 1 vs 1</button>
-        <button class="chip" data-mode="coop">🤝 Cooperativo</button>
+        <button class="chip sel" data-mode="duelo">⚔️ Duelo (todos contra todos)</button>
+        <button class="chip" data-mode="coop">🤝 Cooperativo (equipo)</button>
       </div>
       <button class="green" id="btn-start" disabled>▶️ Iniciar ronda (8 preguntas)</button>
-      <p class="small">Duelo: mismos ejercicios, puntos por acierto + rapidez.<br>Cooperativo: se turnan para responder y suman como equipo contra la meta.</p>
+      <p class="small">Duelo: todos responden la misma pregunta al mismo tiempo; acertar rápido da más puntos y el mejor puntaje gana 🏆<br>Cooperativo: todos responden y suman como equipo contra una meta.</p>
     </div>
-    <p class="status hidden" id="guest-wait">El anfitrión elige tema y modo… 🎲</p>
+    <p class="status hidden" id="guest-wait">El anfitrión elige las preguntas y el modo… 🎲</p>
+    <button class="ghost" id="btn-lobby-home">Salir</button>
   </div>
 
-  <!-- JUEGO -->
+  <!-- JUEGO (preguntas) -->
   <div id="scr-game" class="hidden">
-    <div class="scorebar">
-      <div class="score" id="sc-a"><div class="nm" id="nm-a">—</div><div class="pt" id="pt-a">0</div></div>
-      <div class="score" id="sc-b"><div class="nm" id="nm-b">—</div><div class="pt" id="pt-b">0</div></div>
-    </div>
+    <div class="scorebar" id="scorebar"></div>
     <div class="card">
       <span class="topic" id="q-topic">Tema</span>
       <div class="timer" id="q-timer"></div>
+      <div class="timerbar"><div class="timerfill" id="q-timerfill" style="width:100%"></div></div>
       <div class="qtext" id="q-text"></div>
       <div id="q-opts"></div>
       <p class="status" id="q-status"></p>
       <div id="q-reveal" class="hidden">
+        <p class="cheer" id="q-cheer"></p>
         <p class="why" id="q-why"></p>
         <div class="tech hidden" id="q-slow"></div>
         <div class="tech hidden" id="q-fast"></div>
         <div class="tip" id="q-tip"></div>
+        <div id="q-stand"></div>
         <button class="green hidden" id="btn-next">Siguiente ➡️</button>
         <p class="status hidden" id="wait-next">Esperando a que el anfitrión continúe…</p>
       </div>
@@ -111,221 +173,959 @@
 
   <!-- FIN -->
   <div id="scr-end" class="card hidden">
+    <div class="confetti" id="end-confetti">🎉 🏆 🎉</div>
     <div class="big" id="end-title">Fin de la ronda</div>
     <p class="status" id="end-detail"></p>
-    <label>🎯 Ponle un reto a tu amigo: elige el tema de la revancha</label>
-    <div class="chips" id="end-topics"></div>
-    <button class="green" id="btn-rematch" disabled>🔁 Jugar revancha</button>
-    <p class="status hidden" id="end-wait">Tu amigo está eligiendo… o pídele que inicie la revancha.</p>
+    <div class="podium" id="end-podium"></div>
+    <div id="end-net" class="hidden">
+      <label>🎯 Propón el tema de la revancha</label>
+      <div class="chips" id="end-topics"></div>
+      <button class="green" id="btn-rematch" disabled>🔁 Jugar revancha</button>
+      <p class="status hidden" id="end-wait">Si eres invitado, al tocar un tema se lo propones al anfitrión.</p>
+    </div>
+    <div id="end-solo" class="hidden">
+      <button class="green" id="btn-again">🔁 Revancha (mismo nivel)</button>
+      <button class="purple hidden" id="btn-levelup">⬆️ Siguiente nivel</button>
+      <button class="ghost" id="btn-changesolo">🎲 Cambiar tema o nivel</button>
+    </div>
     <button class="ghost" id="btn-home">Salir al inicio</button>
+  </div>
+
+  <!-- SOLO CONTRA LA IA -->
+  <div id="scr-solo" class="card hidden">
+    <h2>🤖 Solo contra la IA</h2>
+    <p class="status">Entrena cuando tu amigo no pueda. Gana un nivel para desbloquear el siguiente. ¡Un reto sano contra ti mismo!</p>
+    <label>Tema o set</label>
+    <div class="chips" id="solo-chips"></div>
+    <label>Nivel del rival</label>
+    <div id="solo-levels"></div>
+    <button class="ghost" id="btn-solo-home">⬅️ Volver</button>
+  </div>
+
+  <!-- ELEGIR FUENTE PARA MINIJUEGOS -->
+  <div id="scr-source" class="card hidden">
+    <h2 id="source-title">Elige qué practicar</h2>
+    <label>Del banco del juego</label>
+    <div class="chips" id="source-bank-chips"></div>
+    <label>O de tus sets</label>
+    <div class="chips" id="source-set-chips"></div>
+    <button class="ghost" id="btn-source-home">⬅️ Volver</button>
+  </div>
+
+  <!-- MINIJUEGOS: menú -->
+  <div id="scr-minis" class="card hidden">
+    <h2>🎲 Minijuegos estilo Quizlet</h2>
+    <button class="purple" data-mini="cards">🃏 Tarjetas — voltea, recuerda y califícate</button>
+    <button class="orange" data-mini="learn">🧠 Aprender — lo que fallas regresa hasta dominarlo</button>
+    <button data-mini="match">⏱️ Combinar — une los pares contra reloj</button>
+    <button class="ghost" id="btn-minis-home">⬅️ Volver</button>
+  </div>
+
+  <!-- TARJETAS -->
+  <div id="scr-cards" class="card hidden">
+    <h2>🃏 Tarjetas</h2>
+    <p class="status" id="cards-status"></p>
+    <div class="prog"><div class="progfill" id="cards-prog" style="width:0%"></div></div>
+    <div class="flipwrap"><div class="flip" id="flip">
+      <div class="face front"><div class="tag">TÉRMINO · TOCA PARA VOLTEAR</div><div id="card-front"></div></div>
+      <div class="face back"><div class="tag">DEFINICIÓN</div><div id="card-back"></div></div>
+    </div></div>
+    <div class="rowbtns">
+      <button class="orange" id="btn-card-no">😬 Aún no la sé</button>
+      <button class="green" id="btn-card-yes">✅ ¡Ya la sé!</button>
+    </div>
+    <button class="ghost" id="btn-cards-home">Salir</button>
+  </div>
+
+  <!-- APRENDER -->
+  <div id="scr-learn" class="card hidden">
+    <h2>🧠 Aprender</h2>
+    <p class="status" id="learn-status"></p>
+    <div class="prog"><div class="progfill" id="learn-prog" style="width:0%"></div></div>
+    <div class="qtext" id="learn-q"></div>
+    <div id="learn-opts"></div>
+    <p class="status" id="learn-fb"></p>
+    <button class="green hidden" id="btn-learn-next">Siguiente ➡️</button>
+    <button class="ghost" id="btn-learn-home">Salir</button>
+  </div>
+
+  <!-- COMBINAR -->
+  <div id="scr-match" class="card hidden">
+    <h2>⏱️ Combinar</h2>
+    <p class="status" id="match-status"></p>
+    <div class="matchgrid" id="match-grid"></div>
+    <button class="ghost" id="btn-match-home">Salir</button>
+  </div>
+
+  <!-- MIS SETS -->
+  <div id="scr-sets" class="card hidden">
+    <h2>📚 Mis sets de estudio</h2>
+    <p class="status">Crea tus fichas y preguntas como en Quizlet, desde tu teléfono. Se guardan en este teléfono.</p>
+    <div id="sets-list"></div>
+    <button class="green" id="btn-set-new">➕ Crear set nuevo</button>
+    <label>Importar un set (pega el código que te compartieron)</label>
+    <textarea id="inp-import" placeholder="Pega aquí el código del set…"></textarea>
+    <button id="btn-import">⬇️ Importar set</button>
+    <button class="ghost" id="btn-sets-home">⬅️ Volver</button>
+  </div>
+
+  <!-- EDITOR DE SET -->
+  <div id="scr-editor" class="card hidden">
+    <h2>✏️ Editor de set</h2>
+    <label>Nombre del set</label>
+    <input id="ed-name" maxlength="60" placeholder="Ej. Fórmulas de física">
+    <div id="ed-items"></div>
+    <button id="btn-add-card">➕ Agregar ficha (término ↔ definición)</button>
+    <button class="purple" id="btn-add-quiz">➕ Agregar pregunta (con 4 opciones)</button>
+    <div id="ed-form" class="hidden"></div>
+    <button class="green" id="btn-ed-done">✅ Listo (se guarda solo)</button>
   </div>
 </div>
 
 <script>
 "use strict";
+/* =================== Constantes y utilidades =================== */
+const APP_VERSION = "2.0.0";
 const PREFIX = "dueloestudio-";
 const TOPICS = ["De todo un poco","Matemáticas","Física","Química","Español y ortografía","Comprensión lectora y literatura","Inglés"];
-const ROUND_Q = 8, QTIME = 30;
+const TOPIC_COLORS = {"Matemáticas":"#2563eb","Física":"#7c3aed","Química":"#16a34a","Español y ortografía":"#ea580c","Comprensión lectora y literatura":"#db2777","Inglés":"#0891b2","De todo un poco":"#475569","Mi set":"#b45309"};
+const ROUND_Q = 8, QTIME = 30, MAX_PLAYERS = 8;
 const $ = id => document.getElementById(id);
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function makeCode(){ const ch="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s=""; for(let i=0;i<5;i++) s+=ch[Math.floor(Math.random()*ch.length)]; return s; }
+function myNameVal(){ return $("inp-name").value.trim() || "Jugador"; }
+const CHEERS = ["¡Esa es la actitud! 💪","¡A seguir así, equipo! 🌟","Nadie se rinde: ¡la revancha es suya! 🔥","Estudiar así sí da gusto 😄","¡Cada respuesta los acerca a la meta! 🎯","¡Qué buena racha! A cuidarla 🔥","¡Eso! El esfuerzo se nota 📈"];
 
-let role = null;            // 'host' | 'guest'
-let peer = null, conn = null;
-let myName = "", peerName = "";
-let selTopic = "De todo un poco", selMode = "duelo";
-let rematchTopic = null;
-
-/* ---------- Estado del anfitrión (autoridad) ---------- */
-let H = null; // {set, i, scores:{host,guest}, answers:{}, timer, mode, topic, startedAt}
-function hostNewGame(topic, mode){
-  const pool = topic==="De todo un poco" ? BANK : BANK.filter(q=>q.t===topic);
-  H = { set: shuffle(pool).slice(0, Math.min(ROUND_Q, pool.length)), i:0, mode, topic,
-        scores:{host:0, guest:0}, answers:{}, timer:null, answerer:0 };
-  send({type:"start", mode, topic, total:H.set.length, names:{host:myName, guest:peerName}, scores:H.scores});
-  hostSendQuestion();
+/* =================== Estado general / navegación =================== */
+const SCREENS = ["scr-home","scr-lobby","scr-game","scr-end","scr-solo","scr-source","scr-minis","scr-cards","scr-learn","scr-match","scr-sets","scr-editor"];
+const S = { inGame:false, pendingUpdate:false };
+function show(id){
+  SCREENS.forEach(s=>$(s).classList.toggle("hidden", s!==id));
+  window.scrollTo(0,0);
+  if((id==="scr-home"||id==="scr-end") && S.pendingUpdate) applyUpdate();
 }
-function hostSendQuestion(){
-  const q = H.set[H.i]; H.answers = {}; H.startedAt = Date.now();
-  send({type:"q", i:H.i, total:H.set.length, topic:q.t, q:q.q, opts:q.o, mode:H.mode, answerer:H.answerer});
-  clearTimeout(H.timer);
-  H.timer = setTimeout(()=>hostReveal(), QTIME*1000);
-}
-function hostOnAnswer(who, choice){
-  if(!H || H.answers[who]!==undefined) return;
-  H.answers[who] = {choice, ms: Date.now()-H.startedAt};
-  if(H.mode==="duelo"){ if(H.answers.host && H.answers.guest) hostReveal(); }
-  else { hostReveal(); } // coop: responde solo el del turno
-}
-function hostReveal(){
-  if(!H) return; clearTimeout(H.timer);
-  const q = H.set[H.i];
-  const grade = (who) => { const a=H.answers[who]; if(!a) return 0;
-    if(a.choice!==q.c) return 0;
-    return H.mode==="duelo" ? 100 + Math.max(0, Math.round(50*(1 - a.ms/(QTIME*1000)))) : 100; };
-  let gained = {host:0, guest:0};
-  if(H.mode==="duelo"){ gained.host=grade("host"); gained.guest=grade("guest"); }
-  else { const who = H.answerer===0 ? "host":"guest"; gained[who]=grade(who); }
-  H.scores.host += gained.host; H.scores.guest += gained.guest;
-  send({type:"reveal", i:H.i, correct:q.c, why:q.why, tip:q.tip, slow:q.slow||null, fast:q.fast||null,
-        answers:{host:H.answers.host?H.answers.host.choice:-1, guest:H.answers.guest?H.answers.guest.choice:-1},
-        gained, scores:H.scores});
-  renderReveal(q, H.answers[role]?H.answers[role].choice:-1, H.answers[role==="host"?"guest":"host"]?H.answers[role==="host"?"guest":"host"].choice:-1, gained, H.scores);
-  H.answerer = 1 - H.answerer;
-}
-function hostNext(){
-  if(!H) return;
-  H.i++;
-  if(H.i >= H.set.length){
-    let winner = null;
-    if(H.mode==="duelo") winner = H.scores.host===H.scores.guest ? "empate" : (H.scores.host>H.scores.guest ? "host":"guest");
-    send({type:"end", mode:H.mode, scores:H.scores, winner, names:{host:myName, guest:peerName}, total:H.set.length});
-    renderEnd(H.mode, H.scores, winner, {host:myName, guest:peerName}, H.set.length);
-    H = null;
-  } else hostSendQuestion();
-}
-
-/* ---------- Red (PeerJS, broker público gratuito) ---------- */
 function banner(msg, info){
   const b=$("banner"); if(!msg){ b.classList.add("hidden"); return; }
-  b.textContent = msg; b.className = "banner" + (info?" info":""); 
+  b.textContent = msg; b.className = "banner" + (info?" info":"");
 }
-function send(obj){ if(conn && conn.open) conn.send(obj); }
-function wireConnection(c){
-  conn = c;
-  conn.on("data", onData);
-  conn.on("close", ()=> banner("⚠️ Tu compañero se desconectó. Recarga la página para crear o unirte a una sala nueva."));
-  conn.on("error", ()=> banner("⚠️ Hubo un problema de conexión. Revisa tu internet e inténtalo de nuevo."));
+let toastT=null;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add("hidden"), 2600); }
+
+/* =================== Auto-actualización =================== */
+function applyUpdate(){ toast("Hay una versión nueva, actualizando… ✨"); setTimeout(()=>location.reload(), 900); }
+async function checkUpdate(){
+  try{
+    const r = await fetch("version.json?x=" + Date.now(), {cache:"no-store"});
+    if(!r.ok) return;
+    const j = await r.json();
+    if(j && j.version && j.version !== APP_VERSION){
+      if(S.inGame){ S.pendingUpdate = true; }
+      else applyUpdate();
+    }
+  }catch(e){ /* sin conexión: se intenta luego */ }
 }
-function onData(d){
-  if(role==="host"){
-    if(d.type==="join"){ peerName = d.name; $("lobby-status").textContent = "✅ " + peerName + " entró a la sala. ¡A jugar!"; $("btn-start").disabled=false;
-      send({type:"welcome", name:myName}); renderNames(myName, peerName); }
-    if(d.type==="ans") hostOnAnswer("guest", d.choice);
-    if(d.type==="next" && H) hostNext();
-    if(d.type==="rematch") hostNewGame(d.topic, selMode);
-    if(d.type==="propose"){ rematchTopic = d.topic; $("btn-rematch").disabled=false; banner("🎯 Tu amigo propone revancha de: " + d.topic + ". Toca «Jugar revancha» para aceptarla.", true); }
-  } else {
-    if(d.type==="welcome"){ peerName = d.name; $("lobby-status").textContent = "✅ Conectado con " + peerName + ". Esperando que inicie la ronda…"; }
-    if(d.type==="start"){ renderNames(d.names.guest, d.names.host); show("scr-game"); }
-    if(d.type==="q") renderQuestion(d);
-    if(d.type==="reveal") renderReveal(Hset[d.i], d.answers.guest, d.answers.host, d.gained, d.scores, d);
-    if(d.type==="end") renderEnd(d.mode, d.scores, d.winner, d.names, d.total);
-  }
+$("ver-label").textContent = APP_VERSION;
+setTimeout(checkUpdate, 3000);
+setInterval(checkUpdate, 60000);
+
+/* =================== Sets propios (localStorage) =================== */
+function loadSets(){ try{ return JSON.parse(localStorage.getItem("duelo_sets")||"[]"); }catch(e){ return []; } }
+function saveSets(sets){ localStorage.setItem("duelo_sets", JSON.stringify(sets)); }
+function getSet(id){ return loadSets().find(s=>s.id===id) || null; }
+function setToQuestions(set){
+  // Convierte un set a reactivos normales {t,q,o,c,why,tip}
+  const qs = [];
+  const cards = set.items.filter(it=>it.kind==="card");
+  set.items.forEach(it=>{
+    if(it.kind==="quiz"){
+      qs.push({t:"Mi set", q:it.q, o:it.o, c:it.c, why:it.why||"Respuesta marcada como correcta por quien creó el set.", tip:"Set: " + set.name});
+    } else {
+      const distract = shuffle(cards.filter(x=>x!==it).map(x=>x.def)).slice(0,3);
+      while(distract.length<3) distract.push("Ninguna de las anteriores");
+      const opts = shuffle([it.def, ...distract]);
+      qs.push({t:"Mi set", q:"¿Qué significa / cómo se define…?\n" + it.term, o:opts, c:opts.indexOf(it.def), why:"«" + it.term + "» → " + it.def, tip:"Set: " + set.name});
+    }
+  });
+  return qs;
+}
+function setToPairs(set){
+  return set.items.map(it=> it.kind==="card"
+    ? {t:"Mi set", term:it.term, def:it.def}
+    : {t:"Mi set", term:it.q, def:it.o[it.c]});
+}
+function pairsFor(source){
+  // source: {kind:'bank', topic} | {kind:'set', set}
+  if(source.kind==="set") return setToPairs(source.set);
+  return source.topic==="De todo un poco" ? [...PAIRS] : PAIRS.filter(p=>p.t===source.topic);
+}
+function questionsFor(source, n){
+  let pool;
+  if(source.kind==="set") pool = setToQuestions(source.set);
+  else pool = source.topic==="De todo un poco" ? [...BANK] : BANK.filter(q=>q.t===source.topic);
+  return shuffle(pool).slice(0, Math.min(n, pool.length));
+}
+function scorePoints(ms, secs){
+  // Acierto: 500 base + hasta 500 por rapidez (tiempo récord = más puntos)
+  const frac = Math.max(0, 1 - (ms/(secs*1000)));
+  return 500 + Math.round(500*frac);
 }
 
-/* ---------- Pantallas ---------- */
-function show(id){ ["scr-home","scr-lobby","scr-game","scr-end"].forEach(s=>$(s).classList.toggle("hidden", s!==id)); window.scrollTo(0,0); }
-let Hset = []; // copia local de preguntas en el invitado (solo para saber su índice al revelar)
-function renderNames(mine, theirs){
-  // A = yo, B = compañero (en duelo); en coop B muestra "Equipo"
-  $("nm-a").textContent = mine + " (tú)"; $("nm-b").textContent = theirs;
-  $("sc-a").classList.add("me");
+/* =================== Render genérico de pregunta =================== */
+let quizTimerInt = null;
+function renderScoreboard(rows, myKey){
+  const bar = $("scorebar"); bar.innerHTML = "";
+  const sorted = [...rows].sort((a,b)=>b.score-a.score);
+  sorted.forEach((r,idx)=>{
+    const d = document.createElement("div");
+    d.className = "score" + (r.key===myKey ? " me" : "") + (idx===0 && r.score>0 ? " lead" : "");
+    d.innerHTML = '<div class="nm">' + esc(r.name) + (r.streak>=3 ? " 🔥×" + r.streak : "") + '</div><div class="pt">' + r.score + '</div>';
+    bar.appendChild(d);
+  });
 }
-function renderQuestion(d){
+function startTimerUI(secs, onTick){
+  clearInterval(quizTimerInt);
+  let left = secs;
+  $("q-timer").textContent = "⏱️ " + left + " s";
+  $("q-timerfill").style.width = "100%";
+  quizTimerInt = setInterval(()=>{
+    left--;
+    if(left<0){ clearInterval(quizTimerInt); $("q-timer").textContent=""; $("q-timerfill").style.width="0%"; return; }
+    $("q-timer").textContent = "⏱️ " + left + " s";
+    $("q-timerfill").style.width = Math.max(0, left/secs*100) + "%";
+    $("q-timerfill").style.background = left<=5 ? "#dc2626" : "#facc15";
+    if(onTick) onTick(left);
+  }, 1000);
+}
+function paintQuestion(q, i, total, canAnswer, onAnswer){
   show("scr-game");
-  if(role==="guest"){ Hset[d.i] = {dummy:true}; }
-  $("q-topic").textContent = d.topic + " · Pregunta " + (d.i+1) + " de " + d.total;
-  $("q-text").textContent = d.q;
+  const chip = $("q-topic");
+  chip.textContent = q.t + " · Pregunta " + (i+1) + " de " + total;
+  chip.style.background = TOPIC_COLORS[q.t] || "#475569";
+  $("q-text").textContent = q.q;
   $("q-reveal").classList.add("hidden");
+  $("q-status").textContent = "";
   const box = $("q-opts"); box.innerHTML = "";
-  const myTurn = d.mode==="duelo" || (d.mode==="coop" && ((role==="host"&&d.answerer===0)||(role==="guest"&&d.answerer===1)));
-  $("q-status").textContent = d.mode==="coop" ? (myTurn ? "🤝 Cooperativo: te toca responder a ti. ¡Tu amigo te puede ayudar en voz alta!" : "🤝 Cooperativo: le toca a tu compañero. Ayúdalo en voz alta 📣") : "";
-  d.opts.forEach((txt, idx)=>{
-    const b=document.createElement("button"); b.className="opt"; b.textContent=txt; b.disabled=!myTurn;
-    b.onclick=()=>{ [...box.children].forEach(x=>x.disabled=true); b.classList.add("sel");
-      $("q-status").textContent="Respuesta enviada. Esperando… ⏳";
-      if(role==="host") hostOnAnswer("host", idx); else send({type:"ans", choice:idx}); };
+  q.o.forEach((txt, idx)=>{
+    const b = document.createElement("button"); b.className = "opt"; b.textContent = txt; b.disabled = !canAnswer;
+    b.onclick = ()=>{ [...box.children].forEach(x=>x.disabled=true); b.classList.add("sel"); onAnswer(idx); };
     box.appendChild(b);
   });
-  let left = QTIME; $("q-timer").textContent = "⏱️ " + left + " s";
-  clearInterval(renderQuestion._t);
-  renderQuestion._t = setInterval(()=>{ left--; if(left<0){ clearInterval(renderQuestion._t); $("q-timer").textContent=""; } else $("q-timer").textContent="⏱️ "+left+" s"; },1000);
 }
-function renderReveal(q, myChoice, theirChoice, gained, scores, d){
-  clearInterval(renderQuestion._t); $("q-timer").textContent="";
-  if(role==="guest" && d){ q = { c:d.correct, why:d.why, tip:d.tip, slow:d.slow, fast:d.fast }; }
-  const box=$("q-opts");
-  [...box.children].forEach((b,idx)=>{ b.disabled=true; if(idx===q.c) b.classList.add("good"); });
+function paintReveal(q, myChoice, cheer){
+  clearInterval(quizTimerInt); $("q-timer").textContent=""; $("q-timerfill").style.width="0%";
+  const box = $("q-opts");
+  [...box.children].forEach((b,idx)=>{ b.disabled = true; if(idx===q.c) b.classList.add("good"); });
   if(myChoice>=0 && myChoice!==q.c && box.children[myChoice]) box.children[myChoice].classList.add("bad");
-  $("pt-a").textContent = role==="host" ? scores.host : scores.guest;
-  $("pt-b").textContent = role==="host" ? scores.guest : scores.host;
-  const mine = role==="host" ? gained.host : gained.guest;
-  $("q-status").textContent = myChoice===q.c ? "✅ ¡Correcta! +" + mine + " pts" : (myChoice===-1 ? "⌛ No respondiste a tiempo." : "❌ Esa no era. Revisa por qué 👇");
-  $("q-why").innerHTML = "<b>Por qué:</b> " + q.why;
+  $("q-cheer").textContent = cheer || "";
+  $("q-why").innerHTML = "<b>Por qué:</b> " + esc(q.why || "");
   if(q.slow){ $("q-slow").textContent = "🐢 Técnica lenta (todo el proceso):\n" + q.slow; $("q-slow").classList.remove("hidden"); } else $("q-slow").classList.add("hidden");
   if(q.fast){ $("q-fast").textContent = "⚡ Técnica rápida (atajo de examen):\n" + q.fast; $("q-fast").classList.remove("hidden"); } else $("q-fast").classList.add("hidden");
-  $("q-tip").textContent = "💡 " + q.tip;
+  if(q.tip){ $("q-tip").textContent = "💡 " + q.tip; $("q-tip").classList.remove("hidden"); } else $("q-tip").classList.add("hidden");
   $("q-reveal").classList.remove("hidden");
-  if(role==="host"){ $("btn-next").classList.remove("hidden"); $("wait-next").classList.add("hidden"); }
-  else { $("btn-next").classList.add("hidden"); $("wait-next").classList.remove("hidden"); }
 }
-function renderEnd(mode, scores, winner, names, total){
-  show("scr-end");
-  const myScore = role==="host" ? scores.host : scores.guest;
-  const theirScore = role==="host" ? scores.guest : scores.host;
-  if(mode==="duelo"){
-    $("end-title").textContent = winner==="empate" ? "🤝 ¡Empate!" : ((role==="host"&&winner==="host")||(role==="guest"&&winner==="guest") ? "🏆 ¡Ganaste!" : "😅 Ganó tu amigo… ¡pide revancha!");
-    $("end-detail").textContent = "Tú: " + myScore + " pts · " + peerName + ": " + theirScore + " pts";
-  } else {
-    const team = scores.host + scores.guest, meta = total*80;
-    $("end-title").textContent = team>=meta ? "🏆 ¡Equipo logró la meta!" : "🤝 Fin del cooperativo";
-    $("end-detail").textContent = "Puntaje de equipo: " + team + " pts (meta: " + meta + "). Aportaste " + myScore + " y " + peerName + " aportó " + theirScore + ".";
+function paintStandings(rows, myKey){
+  const sorted = [...rows].sort((a,b)=>b.score-a.score);
+  let h = '<table class="stand"><tr><th>Jugador</th><th class="r">Puntos</th></tr>';
+  sorted.forEach(r=>{ h += '<tr><td>' + esc(r.name) + (r.key===myKey ? " (tú)" : "") + (r.streak>=3 ? " 🔥" : "") + '</td><td class="r">' + r.score + '</td></tr>'; });
+  $("q-stand").innerHTML = h + "</table>";
+}
+function paintPodium(rows, myKey){
+  const sorted = [...rows].sort((a,b)=>b.score-a.score);
+  const medals = ["🥇","🥈","🥉"];
+  const box = $("end-podium"); box.innerHTML = "";
+  sorted.forEach((r,idx)=>{
+    const d = document.createElement("div");
+    d.className = "pod" + (idx===0 ? " first" : "");
+    d.innerHTML = "<span>" + (medals[idx] || (idx+1) + ".") + " " + esc(r.name) + (r.key===myKey ? " (tú)" : "") + "</span><span>" + r.score + " pts</span>";
+    box.appendChild(d);
+  });
+  return sorted;
+}
+
+/* =================== SOLO CONTRA LA IA =================== */
+function aiProgress(){ try{ return JSON.parse(localStorage.getItem("duelo_ai")||'{"unlocked":0,"wins":{}}'); }catch(e){ return {unlocked:0, wins:{}}; } }
+function aiSave(p){ localStorage.setItem("duelo_ai", JSON.stringify(p)); }
+let soloSource = {kind:"bank", topic:"De todo un poco"};
+let soloLevel = 0;
+let AI = null;
+
+function buildSoloScreen(){
+  const chips = $("solo-chips"); chips.innerHTML = "";
+  TOPICS.forEach(t=>{
+    const b = document.createElement("button"); b.className = "chip" + (soloSource.kind==="bank" && soloSource.topic===t ? " sel" : ""); b.textContent = t;
+    b.onclick = ()=>{ soloSource = {kind:"bank", topic:t}; buildSoloScreen(); };
+    chips.appendChild(b);
+  });
+  loadSets().forEach(st=>{
+    const b = document.createElement("button"); b.className = "chip" + (soloSource.kind==="set" && soloSource.set && soloSource.set.id===st.id ? " sel" : ""); b.textContent = "📚 " + st.name;
+    b.onclick = ()=>{ soloSource = {kind:"set", set:st}; buildSoloScreen(); };
+    chips.appendChild(b);
+  });
+  const prog = aiProgress();
+  const lv = $("solo-levels"); lv.innerHTML = "";
+  AI_LEVELS.forEach((L, idx)=>{
+    const locked = idx > prog.unlocked;
+    const won = !!prog.wins[idx];
+    const d = document.createElement("div"); d.className = "lvl" + (locked ? " lock" : "");
+    d.innerHTML = '<div class="em">' + (locked ? "🔒" : L.emoji) + '</div><div style="flex:1"><b>Nivel ' + (idx+1) + ": " + esc(L.name) + "</b>" + (won ? " ✅" : "") + '<br><span style="color:#94a3b8;font-size:14px">' + esc(L.desc) + "</span></div>";
+    const btn = document.createElement("button"); btn.className = "small green"; btn.textContent = locked ? "Bloqueado" : "▶️ Jugar"; btn.disabled = locked;
+    btn.onclick = ()=> startAI(idx);
+    d.appendChild(btn); lv.appendChild(d);
+  });
+}
+function startAI(levelIdx){
+  soloLevel = levelIdx;
+  const qs = questionsFor(soloSource, ROUND_Q);
+  if(qs.length < 3){ banner("Esa fuente tiene muy pocas preguntas (mínimo 3). Elige otro tema o agrega más a tu set."); return; }
+  banner("");
+  const L = AI_LEVELS[levelIdx];
+  AI = { qs, i:0, level:L, levelIdx, myScore:0, aiScore:0, myStreak:0, aiStreak:0, plan:null, startedAt:0, timer:null, myChoice:-1, done:false };
+  S.inGame = true;
+  aiSendQuestion();
+}
+function aiRows(){ return [ {key:"me", name: myNameVal(), score: AI.myScore, streak: AI.myStreak}, {key:"ai", name: AI.level.emoji + " IA · " + AI.level.name, score: AI.aiScore, streak: AI.aiStreak} ]; }
+function aiSendQuestion(){
+  const q = AI.qs[AI.i];
+  const L = AI.level;
+  // La IA "decide" su respuesta y su tiempo desde el inicio (se revela al cerrar)
+  const correct = Math.random() < L.acc;
+  const choice = correct ? q.c : (()=>{ const w = q.o.map((_,i)=>i).filter(i=>i!==q.c); return w[Math.floor(Math.random()*w.length)]; })();
+  AI.plan = { choice, ms: Math.round(L.min + Math.random()*(L.max - L.min)) };
+  AI.myChoice = -1; AI.done = false; AI.startedAt = Date.now();
+  renderScoreboard(aiRows(), "me");
+  paintQuestion(q, AI.i, AI.qs.length, true, idx=>{
+    AI.myChoice = idx;
+    const myMs = Date.now() - AI.startedAt;
+    AI.myMs = myMs;
+    $("q-status").textContent = "Respuesta guardada. La IA está pensando… 🤖";
+    const wait = Math.min(Math.max(AI.plan.ms - myMs, 0), 2500);
+    clearTimeout(AI.timer);
+    AI.timer = setTimeout(aiReveal, wait);
+  });
+  $("q-status").textContent = "🤖 La IA " + L.name + " responde al mismo tiempo que tú. ¡A darle!";
+  startTimerUI(QTIME);
+  clearTimeout(AI.timer);
+  AI.timer = setTimeout(()=>{ if(!AI.done) aiReveal(); }, QTIME*1000);
+}
+function aiReveal(){
+  if(!AI || AI.done) return; AI.done = true;
+  clearTimeout(AI.timer); clearInterval(quizTimerInt);
+  const q = AI.qs[AI.i];
+  const myMs = AI.myChoice>=0 ? AI.myMs : QTIME*1000;
+  let myPts = 0, aiPts = 0;
+  if(AI.myChoice === q.c){ myPts = scorePoints(myMs, QTIME); if(AI.plan.ms < myMs && AI.plan.choice === q.c) { /* la IA fue más rápida: su bono ya va en su puntaje */ } AI.myStreak++; } else AI.myStreak = 0;
+  if(AI.plan.choice === q.c){ aiPts = scorePoints(AI.plan.ms, QTIME); AI.aiStreak++; } else AI.aiStreak = 0;
+  if(AI.myStreak>=3) myPts += 50;
+  if(AI.aiStreak>=3) aiPts += 50;
+  AI.myScore += myPts; AI.aiScore += aiPts;
+  renderScoreboard(aiRows(), "me");
+  const mine = AI.myChoice === q.c;
+  $("q-status").textContent = mine ? "✅ ¡Correcta! +" + myPts + " pts" : (AI.myChoice===-1 ? "⌛ No respondiste a tiempo." : "❌ Esa no era. Revisa por qué 👇");
+  const aiTxt = AI.plan.choice === q.c ? "🤖 La IA acertó (+" + aiPts + ")." : "🤖 La IA falló esta. ¡Aprovéchalo!";
+  paintReveal(q, AI.myChoice, (mine ? "🎉 " : "") + aiTxt);
+  paintStandings(aiRows(), "me");
+  $("wait-next").classList.add("hidden");
+  const nb = $("btn-next"); nb.classList.remove("hidden");
+  nb.textContent = AI.i >= AI.qs.length-1 ? "Ver resultado 🏁" : "Siguiente ➡️";
+  nb.onclick = aiNext;
+}
+function aiNext(){
+  if(!AI) return;
+  AI.i++;
+  if(AI.i >= AI.qs.length){ aiEnd(); return; }
+  aiSendQuestion();
+}
+function aiEnd(){
+  S.inGame = false;
+  const won = AI.myScore > AI.aiScore, tie = AI.myScore === AI.aiScore;
+  const prog = aiProgress();
+  let unlockedMsg = "";
+  if(won){
+    prog.wins[AI.levelIdx] = true;
+    if(AI.levelIdx === prog.unlocked && AI.levelIdx < AI_LEVELS.length-1){ prog.unlocked = AI.levelIdx + 1; unlockedMsg = " 🔓 ¡Desbloqueaste el nivel " + (AI.levelIdx+2) + ": " + AI_LEVELS[AI.levelIdx+1].name + "!"; }
+    aiSave(prog);
   }
-  $("btn-rematch").disabled = role!=="host";
+  $("end-net").classList.add("hidden"); $("end-solo").classList.remove("hidden");
+  $("end-title").textContent = won ? "🏆 ¡Le ganaste a la IA!" : (tie ? "🤝 ¡Empate con la IA!" : "🤖 La IA ganó esta vez… ¡la revancha es tuya!");
+  $("end-detail").textContent = "Nivel " + (AI.levelIdx+1) + " · " + AI.level.name + " — Tú: " + AI.myScore + " pts · IA: " + AI.aiScore + " pts." + unlockedMsg;
+  paintPodium(aiRows(), "me");
+  $("btn-levelup").classList.toggle("hidden", !(won && AI.levelIdx < AI_LEVELS.length-1));
+  show("scr-end");
+}
+$("btn-solo").onclick = ()=>{ buildSoloScreen(); show("scr-solo"); };
+$("btn-solo-home").onclick = ()=> show("scr-home");
+$("btn-again").onclick = ()=>{ if(AI) startAI(AI.levelIdx); };
+$("btn-levelup").onclick = ()=>{ if(AI) startAI(Math.min(AI.levelIdx+1, AI_LEVELS.length-1)); };
+$("btn-changesolo").onclick = ()=>{ buildSoloScreen(); show("scr-solo"); };
+
+/* =================== MINIJUEGOS ESTILO QUIZLET =================== */
+let miniMode = null; // 'cards' | 'learn' | 'match'
+function openSourcePicker(mode){
+  miniMode = mode;
+  $("source-title").textContent = mode==="cards" ? "🃏 Tarjetas — elige qué practicar" : mode==="learn" ? "🧠 Aprender — elige qué practicar" : "⏱️ Combinar — elige qué practicar";
+  const bank = $("source-bank-chips"); bank.innerHTML = "";
+  TOPICS.forEach(t=>{
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = t;
+    b.onclick = ()=> startMini({kind:"bank", topic:t});
+    bank.appendChild(b);
+  });
+  const sets = $("source-set-chips"); sets.innerHTML = "";
+  const mine = loadSets();
+  if(!mine.length) sets.innerHTML = '<p class="status">Aún no tienes sets. Créate uno en «Mis sets de estudio» 📚</p>';
+  mine.forEach(st=>{
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = "📚 " + st.name;
+    b.onclick = ()=> startMini({kind:"set", set:st});
+    sets.appendChild(b);
+  });
+  show("scr-source");
+}
+function startMini(source){
+  const pairs = pairsFor(source);
+  if(pairs.length < 4){ banner("Esa fuente tiene muy pocos pares (mínimo 4). Elige otra o agrega más fichas a tu set."); return; }
+  banner("");
+  if(miniMode==="cards") startCards(pairs, source);
+  else if(miniMode==="learn") startLearn(pairs, source);
+  else startMatch(pairs, source);
+}
+document.querySelectorAll("[data-mini]").forEach(b=> b.onclick = ()=> openSourcePicker(b.dataset.mini));
+$("btn-minis").onclick = ()=> show("scr-minis");
+$("btn-minis-home").onclick = ()=> show("scr-home");
+$("btn-source-home").onclick = ()=> show("scr-minis");
+
+/* ---------- Tarjetas (flashcards) ---------- */
+let FC = null;
+function startCards(pairs, source){
+  FC = { deck: shuffle(pairs), i:0, known:0, unknown:[], total:pairs.length, flipped:false };
+  show("scr-cards"); fcShow();
+}
+function fcShow(){
+  const c = FC.deck[FC.i];
+  $("flip").classList.remove("flipped"); FC.flipped = false;
+  setTimeout(()=>{ $("card-front").textContent = c.term; $("card-back").textContent = c.def; }, FC.i===0 ? 0 : 160);
+  $("cards-status").textContent = "Tarjeta " + (FC.i+1) + " de " + FC.deck.length + " · Dominadas: " + FC.known + " ✅";
+  $("cards-prog").style.width = (FC.i / FC.deck.length * 100) + "%";
+}
+$("flip").onclick = ()=>{ FC.flipped = !FC.flipped; $("flip").classList.toggle("flipped", FC.flipped); };
+function fcRate(known){
+  if(!FC) return;
+  const c = FC.deck[FC.i];
+  if(known) FC.known++; else FC.unknown.push(c);
+  FC.i++;
+  if(FC.i >= FC.deck.length){
+    $("cards-prog").style.width = "100%";
+    if(FC.unknown.length){
+      $("cards-status").innerHTML = "🎉 Terminaste la vuelta: dominaste " + FC.known + " de " + FC.total + ". Te faltan " + FC.unknown.length + ".";
+      $("card-front").textContent = "¿Otra vuelta solo con las que te faltan? Toca «Aún no la sé» para repasarlas o sal y vuelve a entrar.";
+      FC.deck = shuffle(FC.unknown); FC.i = 0; FC.unknown = []; FC.total = FC.deck.length; FC.known = 0;
+      toast("Nueva vuelta: solo las que te faltan 🔁");
+      setTimeout(fcShow, 900);
+    } else {
+      $("cards-status").innerHTML = "🏆 ¡Dominaste TODAS las tarjetas! Eso es estudiar en serio.";
+      $("card-front").textContent = "🎉 ¡Set completo!"; $("card-back").textContent = "Vuelve cuando quieras repasar.";
+      toast("¡Set dominado! 🏆");
+    }
+    return;
+  }
+  fcShow();
+}
+$("btn-card-yes").onclick = ()=> fcRate(true);
+$("btn-card-no").onclick = ()=>{
+  if(FC && FC.i >= FC.deck.length){ fcShow(); return; }
+  fcRate(false);
+};
+$("btn-cards-home").onclick = ()=> show("scr-home");
+
+/* ---------- Aprender (adaptativo) ---------- */
+let LN = null;
+function startLearn(pairs, source){
+  LN = { items: shuffle(pairs).map(p=>({p, streak:0})), total:pairs.length, mastered:0, attempts:0, correct:0, current:null, pool:pairs };
+  show("scr-learn"); learnNext();
+}
+function learnNext(){
+  if(!LN.items.length){
+    $("learn-status").innerHTML = "🏆 ¡Dominaste todo! Aciertos: " + LN.correct + " de " + LN.attempts + " intentos.";
+    $("learn-q").textContent = "🎉 ¡Tema dominado! Lo que fallabas ya no te falla.";
+    $("learn-opts").innerHTML = ""; $("learn-fb").textContent = "";
+    $("learn-prog").style.width = "100%";
+    return;
+  }
+  const it = LN.items[0]; LN.current = it;
+  $("learn-status").textContent = "Dominados: " + LN.mastered + " de " + LN.total + " · Lo que fallas regresa hasta que lo domines 💪";
+  $("learn-prog").style.width = (LN.mastered / LN.total * 100) + "%";
+  $("learn-q").textContent = "¿Qué significa / cómo se define…?\n" + it.p.term;
+  $("learn-fb").textContent = ""; $("btn-learn-next").classList.add("hidden");
+  const others = shuffle(LN.pool.filter(x=>x!==it.p).map(x=>x.def)).slice(0,3);
+  const opts = shuffle([it.p.def, ...others]);
+  const box = $("learn-opts"); box.innerHTML = "";
+  opts.forEach(txt=>{
+    const b = document.createElement("button"); b.className = "opt"; b.textContent = txt;
+    b.onclick = ()=>{
+      LN.attempts++;
+      [...box.children].forEach(x=>{ x.disabled = true; if(x.textContent===it.p.def) x.classList.add("good"); });
+      if(txt === it.p.def){
+        LN.correct++; it.streak++;
+        if(it.streak >= 2){ LN.items.shift(); LN.mastered++; $("learn-fb").textContent = "✅ ¡Correcta y dominada! Ya salió de la fila."; }
+        else { LN.items.push(LN.items.shift()); $("learn-fb").textContent = "✅ ¡Correcta! Una vez más y queda dominada."; }
+      } else {
+        b.classList.add("bad"); it.streak = 0;
+        LN.items.shift(); LN.items.splice(Math.min(2, LN.items.length), 0, it);
+        $("learn-fb").textContent = "❌ Era: «" + it.p.def + "». No pasa nada: regresa pronto hasta que la domines 💪";
+      }
+      $("btn-learn-next").classList.remove("hidden");
+    };
+    box.appendChild(b);
+  });
+}
+$("btn-learn-next").onclick = learnNext;
+$("btn-learn-home").onclick = ()=> show("scr-home");
+
+/* ---------- Combinar (match contra reloj) ---------- */
+let MT = null;
+function startMatch(pairs, source){
+  const chosen = shuffle(pairs).slice(0, 6);
+  const key = source.kind==="set" ? "set:" + source.set.id : "bank:" + source.topic;
+  MT = { pairs: chosen, sel:null, matched:0, start: Date.now(), key, lock:false };
+  const tiles = [];
+  chosen.forEach((p,idx)=>{ tiles.push({id:idx, side:"term", text:p.term}); tiles.push({id:idx, side:"def", text:p.def}); });
+  MT.tiles = shuffle(tiles);
+  show("scr-match"); matchRender(); matchTick();
+  clearInterval(startMatch._t);
+  startMatch._t = setInterval(matchTick, 250);
+}
+function matchBest(){ try{ return JSON.parse(localStorage.getItem("duelo_match")||"{}"); }catch(e){ return {}; } }
+function matchTick(){
+  if(!MT) return;
+  const secs = ((Date.now()-MT.start)/1000).toFixed(1);
+  const best = matchBest()[MT.key];
+  $("match-status").textContent = "⏱️ " + secs + " s · Pares: " + MT.matched + " de " + MT.pairs.length + (best ? " · Tu récord: " + best + " s 🏅" : "");
+}
+function matchRender(){
+  const g = $("match-grid"); g.innerHTML = "";
+  MT.tiles.forEach((tile, ti)=>{
+    const d = document.createElement("div");
+    d.className = "tile" + (tile.done ? " done" : "") + (MT.sel===ti ? " sel" : "");
+    d.textContent = tile.text;
+    d.onclick = ()=> matchTap(ti);
+    g.appendChild(d);
+  });
+}
+function matchTap(ti){
+  if(!MT || MT.lock) return;
+  const tile = MT.tiles[ti];
+  if(tile.done) return;
+  if(MT.sel===null){ MT.sel = ti; matchRender(); return; }
+  if(MT.sel===ti){ MT.sel = null; matchRender(); return; }
+  const first = MT.tiles[MT.sel];
+  if(first.id === tile.id && first.side !== tile.side){
+    first.done = true; tile.done = true; MT.matched++; MT.sel = null; matchRender();
+    if(MT.matched >= MT.pairs.length){
+      clearInterval(startMatch._t);
+      const secs = ((Date.now()-MT.start)/1000).toFixed(1);
+      const all = matchBest();
+      const prev = all[MT.key];
+      if(!prev || parseFloat(secs) < parseFloat(prev)){ all[MT.key] = secs; localStorage.setItem("duelo_match", JSON.stringify(all)); }
+      $("match-status").innerHTML = "🏆 ¡Completado en " + secs + " s!" + (prev && parseFloat(secs) >= parseFloat(prev) ? " Tu récord sigue en " + prev + " s." : " ¡Nuevo récord! 🎉");
+      toast("¡Combinar completado en " + secs + " s! 🏆");
+    }
+  } else {
+    const g = $("match-grid");
+    const el = g.children[ti]; if(el) el.classList.add("shake");
+    MT.lock = true;
+    setTimeout(()=>{ MT.sel = null; MT.lock = false; matchRender(); }, 320);
+    matchRender(); const el2 = $("match-grid").children[ti]; if(el2) el2.classList.add("shake");
+  }
+}
+$("btn-match-home").onclick = ()=>{ clearInterval(startMatch._t); show("scr-home"); };
+
+/* =================== SETS: lista y editor =================== */
+let ED = null; // set en edición
+function renderSets(){
+  const box = $("sets-list"); box.innerHTML = "";
+  const sets = loadSets();
+  if(!sets.length){ box.innerHTML = '<p class="status">Todavía no tienes sets. Crea el primero con el botón verde 👇</p>'; return; }
+  sets.forEach(st=>{
+    const row = document.createElement("div"); row.className = "setrow";
+    const nQuiz = st.items.filter(i=>i.kind==="quiz").length, nCard = st.items.length - nQuiz;
+    row.innerHTML = '<div class="grow"><div class="nm">' + esc(st.name) + '</div><div class="ds">' + nCard + " fichas · " + nQuiz + " preguntas</div></div>";
+    const bPlay = document.createElement("button"); bPlay.className = "iconbtn"; bPlay.textContent = "🎲"; bPlay.title = "Jugar";
+    bPlay.onclick = ()=>{ miniMode = "cards"; startMini({kind:"set", set:st}); };
+    const bExp = document.createElement("button"); bExp.className = "iconbtn"; bExp.textContent = "📤"; bExp.title = "Compartir código";
+    bExp.onclick = ()=>{
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify({name:st.name, items:st.items}))));
+      $("inp-import").value = code;
+      toast("Código listo en el cuadro de importar: cópialo y mándalo 📤");
+      window.scrollTo(0, document.body.scrollHeight);
+    };
+    const bEd = document.createElement("button"); bEd.className = "iconbtn"; bEd.textContent = "✏️"; bEd.title = "Editar";
+    bEd.onclick = ()=> openEditor(st.id);
+    const bDel = document.createElement("button"); bDel.className = "iconbtn red"; bDel.textContent = "🗑️"; bDel.title = "Borrar";
+    bDel.onclick = ()=>{ if(confirm("¿Borrar el set «" + st.name + "»? No se puede deshacer.")){ saveSets(loadSets().filter(x=>x.id!==st.id)); renderSets(); } };
+    row.append(bPlay, bExp, bEd, bDel); box.appendChild(row);
+  });
+}
+$("btn-sets").onclick = ()=>{ renderSets(); show("scr-sets"); };
+$("btn-sets-home").onclick = ()=> show("scr-home");
+$("btn-set-new").onclick = ()=>{
+  const sets = loadSets();
+  const st = { id: "s" + Date.now(), name: "Mi set nuevo", items: [] };
+  sets.push(st); saveSets(sets); openEditor(st.id);
+};
+$("btn-import").onclick = ()=>{
+  const code = $("inp-import").value.trim();
+  if(!code){ banner("Pega primero el código del set que te compartieron."); return; }
+  try{
+    const obj = JSON.parse(decodeURIComponent(escape(atob(code))));
+    if(!obj || !Array.isArray(obj.items)) throw new Error("formato");
+    const sets = loadSets();
+    sets.push({ id: "s" + Date.now(), name: String(obj.name || "Set importado").slice(0,60), items: obj.items });
+    saveSets(sets); $("inp-import").value = ""; banner(""); renderSets();
+    toast("¡Set importado! 📚 Ya puedes jugarlo.");
+  }catch(e){ banner("Ese código no se pudo importar. Revisa que esté completo y vuelve a intentarlo."); }
+};
+function openEditor(id){
+  ED = getSet(id);
+  if(!ED){ banner("No se encontró ese set."); return; }
+  $("ed-name").value = ED.name;
+  $("ed-form").classList.add("hidden");
+  renderEditorItems();
+  show("scr-editor");
+}
+function edSave(){
+  const sets = loadSets();
+  const idx = sets.findIndex(x=>x.id===ED.id);
+  ED.name = $("ed-name").value.trim() || "Sin nombre";
+  if(idx>=0) sets[idx] = ED; else sets.push(ED);
+  saveSets(sets);
+}
+$("ed-name").addEventListener("input", ()=>{ if(ED) edSave(); });
+function renderEditorItems(){
+  const box = $("ed-items"); box.innerHTML = "";
+  if(!ED.items.length){ box.innerHTML = '<p class="status">Este set está vacío. Agrega tu primera ficha o pregunta 👇</p>'; return; }
+  ED.items.forEach((it, idx)=>{
+    const row = document.createElement("div"); row.className = "itemrow";
+    const main = it.kind==="card" ? it.term : it.q;
+    const sub = it.kind==="card" ? "Ficha → " + it.def : "Pregunta → " + it.o[it.c];
+    row.innerHTML = '<div class="grow"><div class="tx">' + esc(main) + '</div><div class="ds">' + esc(sub) + "</div></div>";
+    const mk = (txt, fn, red)=>{ const b = document.createElement("button"); b.className = "iconbtn" + (red ? " red" : ""); b.textContent = txt; b.onclick = fn; return b; };
+    row.append(
+      mk("⬆️", ()=>{ if(idx>0){ [ED.items[idx-1], ED.items[idx]] = [ED.items[idx], ED.items[idx-1]]; edSave(); renderEditorItems(); } }),
+      mk("⬇️", ()=>{ if(idx<ED.items.length-1){ [ED.items[idx+1], ED.items[idx]] = [ED.items[idx], ED.items[idx+1]]; edSave(); renderEditorItems(); } }),
+      mk("✏️", ()=> openItemForm(idx)),
+      mk("🗑️", ()=>{ ED.items.splice(idx,1); edSave(); renderEditorItems(); }, true)
+    );
+    box.appendChild(row);
+  });
+}
+function openItemForm(idx){
+  const it = idx>=0 ? ED.items[idx] : null;
+  const kind = it ? it.kind : openItemForm._kind;
+  const f = $("ed-form"); f.classList.remove("hidden");
+  if(kind==="card"){
+    f.innerHTML = '<label>Término</label><input id="f-term" maxlength="200"><label>Definición</label><input id="f-def" maxlength="400">' +
+      '<div class="rowbtns"><button class="green" id="f-save">💾 Guardar ficha</button><button class="ghost" id="f-cancel">Cancelar</button></div>';
+    if(it){ $("f-term").value = it.term; $("f-def").value = it.def; }
+    $("f-save").onclick = ()=>{
+      const term = $("f-term").value.trim(), def = $("f-def").value.trim();
+      if(!term || !def){ banner("Escribe el término y su definición."); return; }
+      banner("");
+      if(it){ it.term = term; it.def = def; } else ED.items.push({kind:"card", term, def});
+      edSave(); f.classList.add("hidden"); renderEditorItems();
+    };
+  } else {
+    let optsHtml = "";
+    for(let k=0;k<4;k++) optsHtml += '<label>Opción ' + (k+1) + (k===0 ? " (marca la correcta abajo)" : "") + '</label><input id="f-o' + k + '" maxlength="200">';
+    f.innerHTML = '<label>Pregunta</label><input id="f-q" maxlength="400">' + optsHtml +
+      '<label>¿Cuál es la correcta?</label><select id="f-c"><option value="0">Opción 1</option><option value="1">Opción 2</option><option value="2">Opción 3</option><option value="3">Opción 4</option></select>' +
+      '<label>Explicación (opcional)</label><input id="f-why" maxlength="400">' +
+      '<div class="rowbtns"><button class="green" id="f-save">💾 Guardar pregunta</button><button class="ghost" id="f-cancel">Cancelar</button></div>';
+    if(it){ $("f-q").value = it.q; it.o.forEach((o,k)=> $("f-o"+k).value = o); $("f-c").value = it.c; $("f-why").value = it.why || ""; }
+    $("f-save").onclick = ()=>{
+      const q = $("f-q").value.trim();
+      const o = [0,1,2,3].map(k=> $("f-o"+k).value.trim());
+      if(!q || o.some(x=>!x)){ banner("Escribe la pregunta y las 4 opciones."); return; }
+      banner("");
+      const item = {kind:"quiz", q, o, c: parseInt($("f-c").value,10), why: $("f-why").value.trim()};
+      if(it) Object.assign(it, item); else ED.items.push(item);
+      edSave(); f.classList.add("hidden"); renderEditorItems();
+    };
+  }
+  $("f-cancel").onclick = ()=> f.classList.add("hidden");
+  f.scrollIntoView({behavior:"smooth"});
+}
+$("btn-add-card").onclick = ()=>{ openItemForm._kind = "card"; openItemForm(-1); };
+$("btn-add-quiz").onclick = ()=>{ openItemForm._kind = "quiz"; openItemForm(-1); };
+$("btn-ed-done").onclick = ()=>{ edSave(); renderSets(); show("scr-sets"); toast("Set guardado ✅"); };
+
+/* =================== MODO GRUPO EN VIVO (PeerJS, anfitrión-autoridad) =================== */
+let role = null;              // 'host' | 'guest'
+let peer = null, hostConn = null;
+let conns = {};               // anfitrión: key -> conn
+let myKey = null;
+let players = [];             // anfitrión: [{key,name,score,streak,active}]
+let viewPlayers = [];         // última lista recibida (invitado) o local (anfitrión)
+let selSource = {kind:"bank", topic:"De todo un poco"};
+let selMode = "duelo";
+let lastSource = null, lastMode = "duelo", proposedSource = null;
+let G = null;                 // partida del anfitrión
+let guestStartedAt = 0;
+
+function activePlayers(){ return players.filter(p=>p.active); }
+function standingsSnap(){ return players.map(p=>({key:p.key, name:p.name, score:p.score, streak:p.streak})); }
+function broadcast(obj){ Object.values(conns).forEach(c=>{ if(c && c.open) c.send(obj); }); }
+function renderLobbyPlayers(){
+  const box = $("lobby-players"); box.innerHTML = "";
+  viewPlayers.filter(p=>p.active).forEach(p=>{
+    const d = document.createElement("div");
+    d.className = "pchip" + (p.key===myKey ? " me" : "");
+    d.textContent = (p.key==="host" ? "👑 " : "🙂 ") + p.name + (p.key===myKey ? " (tú)" : "");
+    box.appendChild(d);
+  });
+  if(role==="host") $("btn-start").disabled = activePlayers().length < 2;
+}
+function hostLobbyUpdate(){
+  viewPlayers = players.map(p=>({key:p.key, name:p.name, active:p.active}));
+  broadcast({type:"lobby", players:viewPlayers});
+  renderLobbyPlayers();
+}
+
+/* ---------- Anfitrión: flujo de partida ---------- */
+function hostStartGame(source, mode){
+  const qs = questionsFor(source, ROUND_Q);
+  if(qs.length < 3){ banner("Esa fuente tiene muy pocas preguntas (mínimo 3). Elige otra."); return; }
+  if(activePlayers().length < 2){ banner("Espera a que entre al menos un jugador más 🙂"); return; }
+  banner("");
+  players.forEach(p=>{ p.score = 0; p.streak = 0; });
+  G = { qs, i:0, mode, source, answers:{}, timer:null, startedAt:0 };
+  lastSource = source; lastMode = mode; proposedSource = null;
+  S.inGame = true;
+  broadcast({type:"start", mode, total:qs.length, players:standingsSnap()});
+  viewPlayers = players.map(p=>({key:p.key, name:p.name, active:p.active}));
+  hostSendQ();
+}
+function hostSendQ(){
+  const q = G.qs[G.i];
+  G.answers = {}; G.startedAt = Date.now();
+  broadcast({type:"q", i:G.i, total:G.qs.length, topic:q.t, q:q.q, opts:q.o});
+  renderScoreboard(standingsSnap(), "host");
+  paintQuestion(q, G.i, G.qs.length, true, idx=> hostAnswer("host", idx, Date.now()-G.startedAt));
+  $("q-status").textContent = G.mode==="coop" ? "🤝 Cooperativo: todos responden y suman como equipo." : "⚔️ Todos responden la misma pregunta… ¡rápido, que la rapidez da puntos!";
+  startTimerUI(QTIME);
+  clearTimeout(G.timer);
+  G.timer = setTimeout(hostReveal, QTIME*1000);
+}
+function hostAnswer(key, choice, ms){
+  if(!G || G.answers[key] !== undefined) return;
+  const p = players.find(x=>x.key===key);
+  if(!p || !p.active) return;
+  G.answers[key] = {choice, ms: Math.min(ms, QTIME*1000)};
+  const pending = activePlayers().filter(pl=> G.answers[pl.key] === undefined);
+  if(!pending.length) hostReveal();
+}
+function hostReveal(){
+  if(!G) return;
+  clearTimeout(G.timer); clearInterval(quizTimerInt);
+  const q = G.qs[G.i];
+  const results = {};
+  players.forEach(p=>{
+    const a = G.answers[p.key];
+    let pts = 0;
+    if(a && a.choice === q.c){ pts = scorePoints(a.ms, QTIME); p.streak++; if(p.streak>=3) pts += 50; }
+    else p.streak = 0;
+    p.score += pts;
+    results[p.key] = {choice: a ? a.choice : -1, pts, streak:p.streak};
+  });
+  const standings = standingsSnap().sort((a,b)=>b.score-a.score);
+  const hot = standings.find(r=>r.streak>=3);
+  const cheer = hot ? "🔥 ¡" + hot.name + " lleva racha de " + hot.streak + " aciertos!" : CHEERS[Math.floor(Math.random()*CHEERS.length)];
+  const teamScore = standings.reduce((s,r)=>s+r.score, 0);
+  broadcast({type:"reveal", i:G.i, correct:q.c, why:q.why, tip:q.tip, slow:q.slow||null, fast:q.fast||null, results, standings, cheer, mode:G.mode, teamScore});
+  // Render local del anfitrión
+  const mine = G.answers.host;
+  renderScoreboard(standings, "host");
+  $("q-status").textContent = mine ? (mine.choice===q.c ? "✅ ¡Correcta! +" + results.host.pts + " pts" : "❌ Esa no era. Revisa por qué 👇") : "⌛ No respondiste a tiempo.";
+  paintReveal(q, mine ? mine.choice : -1, cheer);
+  paintStandings(standings, "host");
+  $("wait-next").classList.add("hidden");
+  const nb = $("btn-next"); nb.classList.remove("hidden");
+  nb.textContent = G.i >= G.qs.length-1 ? "Ver el podio 🏁" : "Siguiente ➡️";
+  nb.onclick = hostNext;
+}
+function hostNext(){
+  if(!G) return;
+  G.i++;
+  if(G.i >= G.qs.length) hostEnd(); else hostSendQ();
+}
+function hostEnd(){
+  const standings = standingsSnap().sort((a,b)=>b.score-a.score);
+  const teamScore = standings.reduce((s,r)=>s+r.score, 0);
+  const teamGoal = activePlayers().length * G.qs.length * 600;
+  let winner = null;
+  if(G.mode==="duelo"){
+    winner = standings.length>1 && standings[0].score === standings[1].score ? "empate" : (standings[0] ? standings[0].key : null);
+  }
+  broadcast({type:"end", mode:G.mode, standings, winner, teamScore, teamGoal});
+  renderEndNet({mode:G.mode, standings, winner, teamScore, teamGoal});
+  G = null; S.inGame = false;
+}
+
+/* ---------- Fin de partida en red (anfitrión e invitado) ---------- */
+function renderEndNet(d){
+  S.inGame = false;
+  $("end-solo").classList.add("hidden"); $("end-net").classList.remove("hidden");
+  const sorted = paintPodium(d.standings, myKey);
+  if(d.mode==="duelo"){
+    if(d.winner==="empate"){ $("end-title").textContent = "🤝 ¡Empate en la cima!"; $("end-detail").textContent = "Nadie se queda atrás: la revancha decide. ¡A esforzarse! 💪"; }
+    else if(d.winner===myKey){ $("end-title").textContent = "🏆 ¡GANASTE! El mejor puntaje gana… ¡y fue el tuyo!"; $("end-detail").textContent = "Tu puntaje: " + (sorted.find(r=>r.key===myKey)||{}).score + " pts. ¡A defender la corona en la revancha! 👑"; }
+    else { const w = sorted[0]; $("end-title").textContent = "🏆 Ganó " + (w ? w.name : "tu amigo"); $("end-detail").textContent = "El mejor puntaje gana: esta vez fue de " + (w ? w.score : 0) + " pts. ¡Pide revancha y a darle vuelta! 🔥"; }
+  } else {
+    const ok = d.teamScore >= d.teamGoal;
+    $("end-title").textContent = ok ? "🏆 ¡El equipo logró la meta!" : "🤝 Fin del cooperativo";
+    $("end-detail").textContent = "Puntaje de equipo: " + d.teamScore + " pts (meta: " + d.teamGoal + "). " + (ok ? "¡Trabajo en equipo de campeonato!" : "Casi… ¡una revancha y la alcanzan!");
+  }
+  $("btn-rematch").disabled = role !== "host";
   $("end-wait").classList.toggle("hidden", role==="host");
+  show("scr-end");
 }
 
-/* ---------- Chips de temas ---------- */
-function buildChips(container, onPick){
-  const box=$(container); box.innerHTML="";
-  TOPICS.forEach(t=>{ const b=document.createElement("button"); b.className="chip"+(t===selTopic&&container==="topic-chips"?" sel":""); b.textContent=t;
-    b.onclick=()=>{ [...box.children].forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); onPick(t); }; box.appendChild(b); });
+/* ---------- Red: mensajes ---------- */
+function onGuestData(key, d){
+  if(d.type==="join"){
+    const p = players.find(x=>x.key===key);
+    if(p){ p.name = String(d.name||"Jugador").slice(0,20); p.active = true; }
+    const c = conns[key];
+    if(c && c.open) c.send({type:"welcome", key, hostName: players[0].name, players: players.map(x=>({key:x.key, name:x.name, active:x.active}))});
+    if(G){ c.send({type:"busy"}); }
+    $("lobby-status").textContent = "✅ " + (p ? p.name : "Un jugador") + " entró a la sala. Ya son " + activePlayers().length + " jugadores.";
+    hostLobbyUpdate();
+  }
+  if(d.type==="ans") hostAnswer(key, d.choice, d.ms);
+  if(d.type==="propose"){
+    proposedSource = {kind:"bank", topic:d.topic};
+    banner("🎯 Un jugador propone revancha de: " + d.topic + ". Al terminar, toca «Jugar revancha» para aceptarla.", true);
+    toast("🎯 Propuesta de revancha: " + d.topic);
+  }
 }
-buildChips("topic-chips", t=> selTopic=t);
-buildChips("end-topics", t=>{ rematchTopic=t; if(role==="host"){ $("btn-rematch").disabled=false; } else { send({type:"propose", topic:t}); banner("🎯 Reto enviado: revancha de " + t + ". Esperando que tu amigo la inicie…", true); } });
-document.querySelectorAll("[data-mode]").forEach(b=> b.onclick=()=>{ document.querySelectorAll("[data-mode]").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); selMode=b.dataset.mode; });
+function onHostData(d){
+  if(d.type==="welcome"){
+    myKey = d.key; viewPlayers = d.players;
+    $("lobby-status").textContent = "✅ Conectado con " + d.hostName + ". Esperando que inicie la ronda…";
+    renderLobbyPlayers();
+  }
+  if(d.type==="lobby"){ viewPlayers = d.players; renderLobbyPlayers(); }
+  if(d.type==="busy"){ $("lobby-status").textContent = "⏳ Hay una ronda en curso. Espera aquí: entras en la siguiente partida."; }
+  if(d.type==="full"){ banner("😕 Esa sala ya está llena (máximo " + MAX_PLAYERS + " jugadores). Pide que creen otra."); }
+  if(d.type==="start"){ viewPlayers = d.players.map(p=>({key:p.key, name:p.name, active:true})); S.inGame = true; show("scr-game"); renderScoreboard(d.players, myKey); }
+  if(d.type==="q"){
+    guestStartedAt = Date.now();
+    renderScoreboard(viewPlayers.map(p=>({key:p.key, name:p.name, score:(viewPlayers._s||{})[p.key]||0, streak:0})), myKey);
+    paintQuestion({t:d.topic, q:d.q, o:d.opts}, d.i, d.total, true, idx=>{ if(hostConn && hostConn.open) hostConn.send({type:"ans", choice:idx, ms:Date.now()-guestStartedAt}); $("q-status").textContent = "Respuesta enviada. Esperando a los demás… ⏳"; });
+    $("q-status").textContent = "¡A responder rápido! ⏱️ La rapidez da puntos.";
+    startTimerUI(QTIME);
+  }
+  if(d.type==="reveal"){
+    viewPlayers._s = {}; d.standings.forEach(r=> viewPlayers._s[r.key] = r.score);
+    const mine = d.results[myKey];
+    renderScoreboard(d.standings, myKey);
+    $("q-status").textContent = !mine || mine.choice===-1 ? "⌛ No respondiste a tiempo." : (mine.choice===d.correct ? "✅ ¡Correcta! +" + mine.pts + " pts" : "❌ Esa no era. Revisa por qué 👇");
+    paintReveal({c:d.correct, why:d.why, tip:d.tip, slow:d.slow, fast:d.fast}, mine ? mine.choice : -1, d.cheer);
+    paintStandings(d.standings, myKey);
+    $("btn-next").classList.add("hidden");
+    $("wait-next").classList.remove("hidden");
+  }
+  if(d.type==="end"){ viewPlayers._s = null; renderEndNet(d); }
+}
 
-/* ---------- Botones principales ---------- */
+/* ---------- Lobby: chips de fuente y modo ---------- */
+function buildSourceChips(){
+  const box = $("source-chips"); box.innerHTML = "";
+  TOPICS.forEach(t=>{
+    const b = document.createElement("button"); b.className = "chip" + (selSource.kind==="bank" && selSource.topic===t ? " sel" : ""); b.textContent = t;
+    b.onclick = ()=>{ selSource = {kind:"bank", topic:t}; buildSourceChips(); };
+    box.appendChild(b);
+  });
+  loadSets().forEach(st=>{
+    const b = document.createElement("button"); b.className = "chip" + (selSource.kind==="set" && selSource.set.id===st.id ? " sel" : ""); b.textContent = "📚 " + st.name;
+    b.onclick = ()=>{ selSource = {kind:"set", set:st}; buildSourceChips(); };
+    box.appendChild(b);
+  });
+}
+function buildEndTopics(){
+  const box = $("end-topics"); box.innerHTML = "";
+  TOPICS.forEach(t=>{
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = t;
+    b.onclick = ()=>{
+      [...box.children].forEach(x=>x.classList.remove("sel")); b.classList.add("sel");
+      if(role==="host"){ proposedSource = {kind:"bank", topic:t}; $("btn-rematch").disabled = false; }
+      else if(hostConn && hostConn.open){ hostConn.send({type:"propose", topic:t}); toast("🎯 Reto enviado al anfitrión: " + t); }
+    };
+    box.appendChild(b);
+  });
+}
+buildEndTopics();
+document.querySelectorAll("[data-mode]").forEach(b=> b.onclick = ()=>{ document.querySelectorAll("[data-mode]").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); selMode = b.dataset.mode; });
+
+/* ---------- Crear / unirse ---------- */
 $("btn-create").onclick = ()=>{
-  myName = $("inp-name").value.trim() || "Jugador 1";
-  const code = makeCode(); role="host";
+  const code = makeCode();
+  role = "host"; myKey = "host";
+  players = [{key:"host", name: myNameVal(), score:0, streak:0, active:true}];
+  viewPlayers = players.map(p=>({key:p.key, name:p.name, active:true}));
   peer = new Peer(PREFIX + code);
   peer.on("open", ()=>{
-    show("scr-lobby"); $("lobby-code").textContent = code; $("host-panel").classList.remove("hidden");
+    show("scr-lobby");
+    $("lobby-code").textContent = code;
+    $("host-panel").classList.remove("hidden");
+    $("guest-wait").classList.add("hidden");
+    buildSourceChips(); renderLobbyPlayers();
     const link = location.origin + location.pathname + "?sala=" + code;
     const wa = $("wa-link"); wa.classList.remove("hidden");
-    wa.href = "https://wa.me/?text=" + encodeURIComponent("⚔️ Te reto a un Duelo de Estudio en vivo. Entra aquí: " + link + " (código: " + code + ")");
-    $("lobby-status").textContent = "Comparte el link o el código con tu amigo. Cuando entre, podrás iniciar.";
+    wa.href = "https://wa.me/?text=" + encodeURIComponent("⚔️ ¡Te reto a un Duelo de Estudio en vivo! Entra aquí: " + link + " (código: " + code + ") — el mejor puntaje gana 🏆");
+    $("lobby-status").textContent = "Comparte el link o el código (PIN). Cuando entren tus amigos, inicia la ronda.";
   });
-  peer.on("connection", wireConnection);
+  peer.on("connection", c=>{
+    if(activePlayers().length >= MAX_PLAYERS){ c.on("open", ()=>{ c.send({type:"full"}); setTimeout(()=>c.close(), 400); }); return; }
+    const key = "p" + Math.random().toString(36).slice(2, 8);
+    players.push({key, name:"Jugador", score:0, streak:0, active:false});
+    conns[key] = c;
+    c.on("data", d=> onGuestData(key, d));
+    c.on("close", ()=>{
+      const p = players.find(x=>x.key===key);
+      if(p){ p.active = false; banner("ℹ️ " + p.name + " salió de la sala.", true); }
+      delete conns[key];
+      if(G){ const pending = activePlayers().filter(pl=> G.answers[pl.key] === undefined); if(!pending.length) hostReveal(); }
+      hostLobbyUpdate();
+    });
+    c.on("error", ()=>{});
+  });
   peer.on("error", e=> banner("⚠️ Error de conexión (" + e.type + "). Recarga la página e inténtalo otra vez."));
 };
 $("btn-join").onclick = ()=>{
-  myName = $("inp-name").value.trim() || "Jugador 2";
   const code = $("inp-code").value.trim().toUpperCase();
   if(code.length!==5){ banner("Escribe el código de 5 letras que te pasó tu amigo."); return; }
-  banner(""); role="guest";
+  banner(""); role = "guest"; myKey = null;
   peer = new Peer();
   peer.on("open", ()=>{
-    const c = peer.connect(PREFIX + code, {reliable:true});
-    wireConnection(c);
-    c.on("open", ()=>{ send({type:"join", name:myName}); show("scr-lobby"); $("lobby-code").textContent=code; $("guest-wait").classList.remove("hidden"); $("lobby-status").textContent="Conectado. Esperando al anfitrión…"; });
+    hostConn = peer.connect(PREFIX + code, {reliable:true});
+    hostConn.on("open", ()=>{
+      hostConn.send({type:"join", name: myNameVal()});
+      show("scr-lobby");
+      $("lobby-code").textContent = code;
+      $("host-panel").classList.add("hidden");
+      $("guest-wait").classList.remove("hidden");
+      $("lobby-status").textContent = "Conectado. Esperando al anfitrión…";
+    });
+    hostConn.on("data", onHostData);
+    hostConn.on("close", ()=> banner("⚠️ El anfitrión cerró la sala. Recarga la página para crear o unirte a otra."));
+    hostConn.on("error", ()=> banner("⚠️ Hubo un problema de conexión. Revisa tu internet e inténtalo de nuevo."));
   });
   peer.on("error", e=> banner(e.type==="peer-unavailable" ? "❌ No se encontró esa sala. Revisa el código o pide a tu amigo que cree la sala de nuevo." : "⚠️ Error de conexión (" + e.type + "). Inténtalo otra vez."));
 };
-// Anfitrión también ve su pregunta cuando inicia (se auto-renderiza):
-$("btn-start").onclick = ()=>{ banner(""); show("scr-game"); renderNames(myName, peerName); hostNewGame(selTopic, selMode);
-  // renderizar la primera pregunta en la pantalla del anfitrión:
-  const q=H.set[0]; renderQuestion({i:0,total:H.set.length,topic:q.t,q:q.q,opts:q.o,mode:H.mode,answerer:0}); };
-// Parche: cuando el anfitrión avanza, su pantalla también debe mostrar la nueva pregunta.
-const _hostSend = hostSendQuestion;
-hostSendQuestion = function(){ _hostSend(); const q=H.set[H.i]; renderQuestion({i:H.i,total:H.set.length,topic:q.t,q:q.q,opts:q.o,mode:H.mode,answerer:H.answerer}); };
-// Cuando el anfitrión recibe su propio reveal ya se renderiza en hostReveal.
-$("btn-next").onclick = ()=>{ if(role==="host") hostNext(); };
-$("btn-rematch").onclick = ()=>{ if(role==="host"){ banner(""); hostNewGame(rematchTopic||selTopic, selMode); show("scr-game"); renderNames(myName, peerName); const q=H.set[0]; renderQuestion({i:0,total:H.set.length,topic:q.t,q:q.q,opts:q.o,mode:H.mode,answerer:0}); } };
-$("btn-home").onclick = ()=> location.href = location.pathname;
-// Invitado: el botón "Siguiente" no existe para él; el anfitrión avanza por ambos.
+$("btn-start").onclick = ()=> hostStartGame(selSource, selMode);
+$("btn-rematch").onclick = ()=>{ if(role==="host") hostStartGame(proposedSource || lastSource || selSource, lastMode); };
+$("btn-home").onclick = ()=>{ location.href = location.pathname; };
+$("btn-lobby-home").onclick = ()=>{ location.href = location.pathname; };
+
 // Link directo con ?sala=XXXXX
 const pre = new URLSearchParams(location.search).get("sala");
 if(pre){ $("inp-code").value = pre.toUpperCase(); banner("Te invitaron a una sala 🎉 Escribe tu nombre y toca «Unirme a la sala».", true); }

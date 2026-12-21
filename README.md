@@ -1,16 +1,26 @@
 # ⚔️ Duelo de Estudio
 
-Juego web de estudio **en vivo para 2 jugadores**: competir (duelo 1 vs 1) o cooperar, con reactivos originales de temas comunes EXANI-II / UNAM (Matemáticas, Física, Química, Español y ortografía, Comprensión lectora y literatura, Inglés).
+Juego web de estudio **solo y con amigos en vivo**, que combina lo mejor de Quizlet, Kahoot y Preguntados: reactivos originales de temas comunes EXANI-II / UNAM (Matemáticas, Física, Química, Español y ortografía, Comprensión lectora y literatura, Inglés). Estudiar divertido, con reto sano: **el mejor puntaje gana**.
 
 **Jugar:** https://zejizon1.github.io/duelo-de-estudio/
 
-## Cómo se juega
-1. Un jugador crea la sala y comparte el link o el código de 5 letras por WhatsApp.
-2. El otro entra con el código y su nombre (sin cuenta).
-3. El anfitrión elige tema y modo e inicia la ronda de 8 preguntas.
-4. Cada acierto muestra por qué es la correcta, un tip y, en mate/física, técnica lenta y rápida.
-5. Al final: marcador, revancha y retos por tema.
+## Modos de juego
+- **🤖 Solo contra la IA (por niveles):** 5 rivales, de ~50% de aciertos y lento a ~90% y rápido. Ganar un nivel desbloquea el siguiente; el avance se guarda en tu teléfono.
+- **🎲 Minijuegos estilo Quizlet:** Tarjetas (flashcards con autocalificación), Aprender (adaptativo: lo que fallas regresa hasta dominarlo) y Combinar (pares contra reloj, con tu récord guardado).
+- **📚 Sets propios:** crea y edita tus fichas (término ↔ definición) y preguntas (4 opciones) desde el teléfono; se guardan en tu teléfono y se comparten con un código de texto. Tus sets se juegan en los minijuegos, contra la IA y en vivo.
+- **👥 Salas en vivo estilo Kahoot (2 a 8 jugadores):** el anfitrión crea la sala y comparte el código (PIN) o el link; todos se registran solo con su nombre, responden la misma pregunta al mismo tiempo y acertar rápido da más puntos. Tabla de posiciones tras cada pregunta, podio al final, categorías con color estilo Preguntados y bonos por racha 🔥. Modos **Duelo** (todos contra todos) y **Cooperativo** (puntaje de equipo contra meta). Si el anfitrión elige un set propio, el set viaja por la conexión a los invitados.
 
 ## Arquitectura ($0)
 - Sitio estático en **GitHub Pages** (sin servidores de paga, sin Netlify).
 - Conexión en vivo navegador-a-navegador con **PeerJS** usando su broker público gratuito (cloud.peerjs.com): el anfitrión es la autoridad del marcador y sincroniza preguntas, respuestas y puntajes. Sin cuentas ni claves.
+- **Auto-actualización:** la página consulta `version.json` sin caché al abrir y cada minuto; si hay versión nueva, se actualiza sola entre pantallas (nunca a media ronda).
+
+## Cómo anexar contenido nuevo
+- **Reactivos del banco:** agrega objetos a `BANK` en `questions.js` (tema, pregunta, opciones, índice de correcta, explicación, tip; `slow`/`fast` opcionales en mate/física).
+- **Pares para minijuegos:** agrega objetos `{t, term, def}` a `PAIRS` en `pairs.js`.
+- **Niveles de la IA:** agrega objetos a `AI_LEVELS` en `levels.js` (`acc` = % de acierto, `min`/`max` = su tiempo de respuesta).
+- Al publicar, sube el número en `version.json` **y** en `APP_VERSION` (en `index.html`) para que la auto-actualización lo detecte.
+
+## Límites conocidos
+- La sala vive en el navegador del anfitrión: si él cierra la página o se queda sin internet, la sala se cierra para todos.
+- Máximo práctico: 8 jugadores por sala (conexiones directas al anfitrión).
