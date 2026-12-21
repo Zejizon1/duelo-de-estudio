@@ -235,6 +235,44 @@
   .prof-dom { margin-top: 10px; border-top: 1px solid #334155; padding-top: 8px; }
   .domrow { display: flex; justify-content: space-between; font-size: 14px; color: #cbd5e1; padding: 3px 0; }
   .confetti { text-align: center; font-size: 30px; letter-spacing: 6px; margin: 6px 0; }
+  /* ===== v2.4: temas de color desbloqueables por división ranked ===== */
+  body.theme-dorado #bgfx { background: linear-gradient(160deg, #451a03 0%, #92400e 34%, #d89e00 62%, #b91c6d 100%); }
+  body.theme-cristal #bgfx { background: linear-gradient(160deg, #082f3a 0%, #155e75 34%, #0369a1 62%, #4f46e5 100%); }
+  /* ===== v2.4: ranked, dos rangos lado a lado ===== */
+  .tworanks { display: flex; gap: 10px; margin-top: 12px; }
+  .rankbox { flex: 1; background: #0f172a; border: 2px solid #334155; border-radius: 16px; padding: 12px; text-align: center; }
+  .rankbox.ranked { border-color: #b45309; background: linear-gradient(180deg, #292018, #0f172a); }
+  .rankbox .re { font-size: 30px; }
+  .rankbox .rn { font-size: 16px; font-weight: 800; margin-top: 2px; }
+  .rankbox .rs { font-size: 12.5px; color: #94a3b8; margin-top: 2px; line-height: 1.4; }
+  .skinchip { cursor: pointer; }
+  .skinchip.sel { outline: 3px solid #38bdf8; }
+  .chkrow { display: flex; align-items: center; gap: 10px; background: #0f172a; border: 2px solid #b45309; border-radius: 14px; padding: 12px; margin-top: 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .chkrow input { width: 24px; height: 24px; flex: 0 0 auto; accent-color: #f59e0b; }
+  /* ===== v2.4: chat de la partida (panel deslizable, efímero) ===== */
+  #chat-fab { position: fixed; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 140; width: auto; margin: 0; padding: 12px 16px; border-radius: 999px; background: linear-gradient(180deg, #0ea5e9, #0369a1); box-shadow: 0 5px 0 #075985; font-size: 16px; }
+  #chat-fab:active { transform: translateY(3px); box-shadow: 0 2px 0 #075985; }
+  #chat-badge { background: #ef4444; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 13px; margin-left: 4px; }
+  #chat-panel { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 145; width: min(94vw, 560px); background: #0b1226; border: 2px solid #38bdf8; border-radius: 20px; padding: 12px; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+  #chat-panel .chat-head { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
+  #chat-panel .chat-head .grow { flex: 1; }
+  #chat-tabs { display: flex; gap: 6px; }
+  #chat-tabs button { width: auto; margin: 0; padding: 7px 12px; font-size: 14px; background: #334155; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+  #chat-tabs button.sel { background: #0369a1; box-shadow: 0 3px 0 #075985; }
+  #chat-tabs button:disabled { opacity: .4; }
+  #chat-close { width: auto; margin: 0; padding: 7px 11px; font-size: 14px; background: #475569; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+  #chat-msgs { height: 168px; overflow-y: auto; scrollbar-width: none; margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+  #chat-msgs::-webkit-scrollbar { display: none; }
+  .cmsg { background: #1e293b; border-radius: 12px; padding: 7px 11px; font-size: 15px; line-height: 1.35; max-width: 92%; }
+  .cmsg.me { align-self: flex-end; background: #075985; }
+  .cmsg.team { outline: 2px solid #22c55e; }
+  .cmsg .cn { font-weight: 800; color: #7dd3fc; font-size: 13px; }
+  .cmsg.me .cn { color: #bae6fd; }
+  #chat-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  #chat-quick button { width: auto; flex: 1 1 30%; margin: 0; padding: 8px 6px; font-size: 13.5px; background: #7c3aed; box-shadow: 0 3px 0 #4c1d95; }
+  #chat-panel .chat-row { display: flex; gap: 8px; }
+  #chat-panel .chat-row input { flex: 1; font-size: 16px; padding: 11px; }
+  #chat-panel .chat-row button { width: auto; margin: 0; padding: 11px 18px; font-size: 16px; }
   /* Pantallas cortas: todo se compacta para que la partida quepa sin mover nada */
   @media (max-height: 720px) {
     .card { padding: 13px; }
@@ -270,7 +308,7 @@
   <div class="sb">Estudiar jugando · EXANI-II y UNAM</div>
 </div>
 <div class="wrap">
-  <header id="hud"><div class="hav" id="hud-ava">🌱</div><div class="hmid"><div class="hrank" id="hud-rank">Aspirante · 0 XP</div><div class="hbar"><div class="hfill" id="hud-fill"></div></div></div><div class="hchips"><span id="hud-crowns">👑 0/6</span><span id="hud-wins">🏆 0 ganadas</span></div></header>
+  <header id="hud"><div class="hav" id="hud-ava">🌱</div><span id="hud-mascot" title="Tu mascota y su skin"></span><div class="hmid"><div class="hrank" id="hud-rank">Aspirante · 0 XP</div><div class="hbar"><div class="hfill" id="hud-fill"></div></div></div><div class="hchips"><span id="hud-crowns">👑 0/6</span><span id="hud-wins">🏆 0 ganadas</span></div></header>
   <h1>⚔️ Duelo de Estudio</h1>
   <p class="sub">Solo, contra la IA y con amigos en vivo · EXANI-II y UNAM</p>
 
@@ -355,6 +393,11 @@
         <button class="chip sel" data-fmt="indiv">🙋 Individual</button>
         <button class="chip" data-fmt="equipos">🔴🔵 Por equipos (Rojo vs Azul)</button>
       </div>
+      <label>¿Partida ranked? (puntos PR para todos, con penalización por abandonar)</label>
+      <div class="chips">
+        <button class="chip sel" id="chip-rk-off">😌 Casual</button>
+        <button class="chip" id="chip-rk-on">🏆 Ranked (+PR)</button>
+      </div>
       <button class="green" id="btn-start" disabled>▶️ Iniciar ronda (8 preguntas)</button>
       <p class="small">Duelo: todos responden la misma pregunta al mismo tiempo; acertar rápido da más puntos y el mejor puntaje gana 🏆<br>Cooperativo: todos responden y suman como equipo contra una meta.</p>
     </div>
@@ -373,6 +416,7 @@
       <div class="qtext" id="q-text"></div>
       <div id="q-opts"></div>
       <p class="status" id="q-status"></p>
+      <button class="ghost small hidden" id="btn-abandon" style="display:block;margin:4px auto 0">🚪 Salir de la partida</button>
       <div id="q-reveal" class="hidden">
         <p class="cheer" id="q-cheer"></p>
         <p class="why" id="q-why"></p>
@@ -415,6 +459,7 @@
     <div class="chips" id="solo-chips"></div>
     <label>Nivel del rival</label>
     <div id="solo-levels"></div>
+    <label class="chkrow"><input type="checkbox" id="chk-ranked-ai"> 🏆 Partida ranked (+PR) — solo en niveles altos: 🩺 Casi médico y 👑 Leyenda. Ganar +25 PR · perder −15 · racha de 3+ paga ×1.5</label>
     <button class="ghost" id="btn-solo-home">⬅️ Volver</button>
   </div>
 
@@ -514,6 +559,18 @@
   </div>
 </div>
 
+<button id="chat-fab" class="hidden">💬 Chat<span id="chat-badge" class="hidden">0</span></button>
+<div id="chat-panel" class="hidden">
+  <div class="chat-head"><span>💬 Chat</span><span class="grow"></span>
+    <span id="chat-tabs"><button data-ch="all" class="sel">🌐 Todos</button><button data-ch="team" id="chat-tab-team" disabled>🛡️ Mi equipo</button></span>
+    <button id="chat-close">✖</button>
+  </div>
+  <div id="chat-msgs"></div>
+  <div id="chat-quick"></div>
+  <div class="chat-row"><input id="chat-inp" maxlength="120" placeholder="Escribe un mensaje corto…"><button class="green" id="chat-send">Enviar</button></div>
+  <p class="small">Chat efímero de la partida: no se guarda al cerrar. Sé buena onda 🙂 · En «Mi equipo» solo te leen los de tu equipo.</p>
+</div>
+
 <nav id="tabbar">
   <button data-tab="home" class="on"><span class="ti">🏠</span>Inicio</button>
   <button data-tab="play"><span class="ti">🎮</span>Jugar</button>
@@ -524,7 +581,7 @@
 <script>
 "use strict";
 /* =================== Constantes y utilidades =================== */
-const APP_VERSION = "2.3.0";
+const APP_VERSION = "2.4.0";
 const PREFIX = "dueloestudio-";
 const TOPICS = ["De todo un poco","Matemáticas","Física","Química","Español y ortografía","Comprensión lectora y literatura","Inglés"];
 const TOPIC_COLORS = {"Matemáticas":"#2563eb","Física":"#7c3aed","Química":"#16a34a","Español y ortografía":"#ea580c","Comprensión lectora y literatura":"#db2777","Inglés":"#0891b2","De todo un poco":"#475569","Mi set":"#b45309"};
@@ -550,6 +607,7 @@ function show(id){
   if(id==="scr-profile") renderProfileFull();
   if(id==="scr-end"){ confettiBurst(); sfx("fanfare"); }
   if((id==="scr-home"||id==="scr-end") && S.pendingUpdate) applyUpdate();
+  if(typeof chatOnShow === "function") chatOnShow(id);
 }
 function banner(msg, info){
   const b=$("banner"); if(!msg){ b.classList.add("hidden"); return; }
@@ -640,7 +698,25 @@ const AWARDS = [
   { id:"r7",        e:"👑", n:"Corona de la mascota",       d:"Llega a 👑 Leyenda del examen",       test:p=> rankOf(p.xp) >= 7 }
 ];
 function awardsOf(p){ return AWARDS.map(a=> Object.assign({}, a, { got: !!a.test(p) })); }
+/* =================== SKINS LOCALES (v2.4) ===================
+   Qué accesorio desbloqueado lleva puesto la mascota y qué tema de color
+   usa la app. Se guarda en este teléfono (clave nueva duelo_skin). */
+const AWARD_ACC = { r1:"gorra", wins5:"gorra", corona1:"esteto", coronas3:"birrete", r6:"lentes", r7:"corona" };
+function loadSkin(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem("duelo_skin") || "null"); }catch(e){}
+  if(!s || typeof s !== "object") s = { acc:"auto", theme:"clasico" };
+  if(!("acc" in s)) s.acc = "auto";
+  if(!("theme" in s)) s.theme = "clasico";
+  return s;
+}
+function saveSkin(s){ localStorage.setItem("duelo_skin", JSON.stringify(s)); }
 function accFor(p){
+  const sk = loadSkin();
+  if(sk.acc && sk.acc !== "auto" && AWARD_ACC[sk.acc]){
+    const aw = AWARDS.find(a=> a.id === sk.acc);
+    if(aw && aw.test(p)) return AWARD_ACC[sk.acc];
+  }
   const ri = rankOf(p.xp), nc = Object.keys(p.crowns || {}).length;
   if(ri >= 7) return "corona";
   if(ri >= 6) return "lentes";
@@ -700,6 +776,115 @@ function xpLine(res){
   (res.awards || []).forEach(n=>{ s += " 🎁 ¡Premio desbloqueado: " + n + "! Está en «Mis premios» de tu Perfil 🏆"; });
   return s;
 }
+/* =================== RANKED LOCAL POR TEMPORADAS (v2.4) ===================
+   Segundo rango, separado de la Experiencia permanente (que nunca baja):
+   Puntos Ranked (PR) por TEMPORADA MENSUAL según la fecha del teléfono.
+   Ganar +25 · Perder −15 · Empate +5 · Abandonar −40 · Racha de 3+
+   victorias paga la ganancia ×1.5. Piso en 0. Todo local, sin servidor. */
+const RANKED_DIVS = [
+  { n:"Bronce",         e:"🥉", pr:0    },
+  { n:"Plata",          e:"🥈", pr:150  },
+  { n:"Oro",            e:"🥇", pr:350  },
+  { n:"Platino",        e:"💠", pr:600  },
+  { n:"Diamante",       e:"💎", pr:900  },
+  { n:"Leyenda Ranked", e:"👑", pr:1300 }
+];
+const RANKED_THEMES = [
+  { id:"clasico", n:"🟣 Clásico",       need:0 },
+  { id:"dorado",  n:"🟡 Dorado (Oro)",  need:2 },
+  { id:"cristal", n:"🔷 Cristal (Diamante)", need:4 }
+];
+const MONTHS_ES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+function seasonIdOf(d){ d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function seasonNameOf(id){ const parts = String(id || "").split("-"); const m = MONTHS_ES[parseInt(parts[1], 10) - 1] || ""; return "Temporada " + m + " " + (parts[0] || ""); }
+function rkDivOf(pr){ let i = 0; RANKED_DIVS.forEach((d, k)=>{ if(pr >= d.pr) i = k; }); return i; }
+function rkDefault(){ return { season: seasonIdOf(), pr:0, wins:0, losses:0, draws:0, abandons:0, streak:0, bestStreak:0, games:0, history:[], seasonPrize:null }; }
+let RK_CLOSE_NOTICE = null; // cierre de temporada detectado al abrir (para avisar)
+function loadRanked(){
+  let r = null;
+  try{ r = JSON.parse(localStorage.getItem("duelo_ranked") || "null"); }catch(e){}
+  if(!r || typeof r.pr !== "number" || !r.season) r = rkDefault();
+  ["wins","losses","draws","abandons","streak","bestStreak","games"].forEach(k=>{ if(typeof r[k] !== "number") r[k] = 0; });
+  if(!Array.isArray(r.history)) r.history = [];
+  if(!("seasonPrize" in r)) r.seasonPrize = null;
+  const nowId = seasonIdOf();
+  if(r.season !== nowId){
+    // Cierre de temporada: se guarda el mejor registro y los PR vuelven a 0
+    const di = rkDivOf(r.pr), D = RANKED_DIVS[di];
+    const entry = { season: r.season, div: D.n, emoji: D.e, pr: r.pr, games: r.games };
+    if(r.games > 0 || r.pr > 0) r.history = r.history.concat([entry]).slice(-12);
+    const prize = di >= 2 ? entry : null; // Oro o más = premio cosmético de temporada
+    if(prize) r.seasonPrize = prize;
+    RK_CLOSE_NOTICE = { entry, prize };
+    const keepHist = r.history, keepPrize = r.seasonPrize;
+    r = rkDefault(); r.history = keepHist; r.seasonPrize = keepPrize;
+    saveRanked(r);
+  }
+  return r;
+}
+function saveRanked(r){ localStorage.setItem("duelo_ranked", JSON.stringify(r)); }
+function rkBestEver(r){
+  let best = null;
+  (r.history || []).forEach(h=>{ if(!best || h.pr > best.pr) best = h; });
+  const cur = { div: RANKED_DIVS[rkDivOf(r.pr)].n, pr: r.pr };
+  if(!best || cur.pr > best.pr) return { div: cur.div, pr: cur.pr, season: r.season, cur: true };
+  return best;
+}
+/* Partida ranked en curso: {active, done, source} */
+let RK_MATCH = null;
+function rankedBegin(source){ RK_MATCH = { active:true, done:false, source: source }; syncAbandonBtn(); }
+function rankedVoid(){ RK_MATCH = null; syncAbandonBtn(); }
+function syncAbandonBtn(){
+  const b = $("btn-abandon"); if(!b) return;
+  const on = !!(RK_MATCH && RK_MATCH.active && !RK_MATCH.done);
+  b.classList.toggle("hidden", !on);
+  if(on) b.textContent = "🚪 Salir de la partida ranked (−40 PR)";
+}
+function rankedApply(result){
+  // result: 'win' | 'loss' | 'draw' | 'abandon'
+  const r = loadRanked();
+  const oldDiv = rkDivOf(r.pr);
+  let delta = 0, streakFire = false;
+  if(result === "win"){
+    streakFire = r.streak >= 2; // esta es la 3ª victoria seguida o más
+    delta = streakFire ? Math.round(25 * 1.5) : 25;
+    r.streak++; r.wins++;
+    if(r.streak > r.bestStreak) r.bestStreak = r.streak;
+  } else if(result === "loss"){ delta = -15; r.streak = 0; r.losses++; }
+  else if(result === "draw"){ delta = 5; r.draws++; }
+  else if(result === "abandon"){ delta = -40; r.streak = 0; r.abandons++; }
+  r.games++;
+  r.pr = Math.max(0, r.pr + delta);
+  saveRanked(r);
+  const nd = rkDivOf(r.pr);
+  return { delta, pr: r.pr, div: RANKED_DIVS[nd], divUp: nd > oldDiv ? RANKED_DIVS[nd] : null, divDown: nd < oldDiv ? RANKED_DIVS[nd] : null, streakFire, streak: r.streak, result };
+}
+function rankedFinish(result){
+  if(!RK_MATCH || !RK_MATCH.active || RK_MATCH.done) return null;
+  RK_MATCH.done = true; syncAbandonBtn();
+  return rankedApply(result);
+}
+function rankedLine(res){
+  if(!res) return "";
+  let s = "";
+  if(res.result === "win") s = " 🏆 Ranked: +" + res.delta + " PR" + (res.streakFire ? " (🔥 ¡racha ranked! ganancia ×1.5)" : "") + " — llevas " + res.pr + " PR (" + res.div.e + " " + res.div.n + ").";
+  else if(res.result === "loss") s = " 🏆 Ranked: " + res.delta + " PR — llevas " + res.pr + " PR (" + res.div.e + " " + res.div.n + "). La revancha te lo devuelve 💪";
+  else if(res.result === "draw") s = " 🏆 Ranked: +" + res.delta + " PR por empate — llevas " + res.pr + " PR (" + res.div.e + " " + res.div.n + ").";
+  else if(res.result === "abandon") s = " 🚪 Ranked: −40 PR por abandonar — llevas " + res.pr + " PR.";
+  if(res.divUp) s += " 🎉🎉 ¡SUBISTE DE DIVISIÓN RANKED! Ahora eres " + res.divUp.e + " " + res.divUp.n + ".";
+  if(res.divDown) s += " 📉 Bajaste a " + res.divDown.e + " " + res.divDown.n + " — a recuperarla jugando.";
+  return s;
+}
+function applyTheme(){
+  const sk = loadSkin();
+  document.body.classList.toggle("theme-dorado", sk.theme === "dorado");
+  document.body.classList.toggle("theme-cristal", sk.theme === "cristal");
+}
+function paintHudMascot(){
+  const hm = $("hud-mascot"); if(!hm) return;
+  hm.innerHTML = mascotSVG("normal", 36, "#8b5cf6", accFor(loadProfile()));
+}
+
 function renderProfile(){
   const box = $("profile-card"); if(!box) return;
   const p = loadProfile();
@@ -722,6 +907,8 @@ function renderProfile(){
   });
   h += "</div>";
   h += '<div class="prof-stats">🎮 Partidas: ' + p.games + " · 🏆 Ganadas: " + p.wins + " · ⭐ Mejor puntaje: " + p.best + "</div>";
+  const rkH = loadRanked(), rkDiH = rkDivOf(rkH.pr), rkDH = RANKED_DIVS[rkDiH];
+  h += '<div class="prof-stats">🏆 <b>Ranked</b> · ' + seasonNameOf(rkH.season) + ": " + rkDH.e + " " + rkDH.n + " · " + rkH.pr + " PR · racha " + rkH.streak + " 🔥 (detalle y skins en tu Perfil)</div>";
   const rows = TOPICS.slice(1).filter(t=> p.topics[t] && p.topics[t].tot > 0);
   if(rows.length){
     h += '<div class="prof-dom">' + rows.map(t=>{ const T = p.topics[t]; return '<div class="domrow"><span>' + esc(t) + '</span><b>' + Math.round(T.ok / T.tot * 100) + "%</b></div>"; }).join("") + "</div>";
@@ -730,6 +917,7 @@ function renderProfile(){
   h += '<div class="rowline" style="margin-top:8px"><button class="btn small ghost" onclick="toggleMute()">' + (SND.muted ? "🔇 Sonido: apagado" : "🔊 Sonido: encendido") + '</button><span class="chip">🏆 Premios: ' + got + "/" + AWARDS.length + " (en tu Perfil)</span></div>";
   box.innerHTML = h;
   box.classList.remove("hidden");
+  paintHudMascot();
 }
 
 /* =================== DIFICULTAD PROGRESIVA (v2.1) ===================
@@ -970,6 +1158,11 @@ function startAI(levelIdx){
   const L = AI_LEVELS[levelIdx];
   AI = { qs, i:0, level:L, levelIdx, myScore:0, aiScore:0, myStreak:0, aiStreak:0, plan:null, startedAt:0, timer:null, myChoice:-1, done:false };
   sesStart("ia");
+  const rkBox = $("chk-ranked-ai");
+  if(rkBox && rkBox.checked){
+    if(levelIdx >= 3){ rankedBegin("ia"); toast("🏆 Partida RANKED: ganar +25 PR · perder −15 PR · abandonar −40 PR"); }
+    else { rankedVoid(); toast("🏆 El ranked contra la IA es solo en niveles altos (🩺 Casi médico y 👑 Leyenda). Esta va casual."); }
+  } else rankedVoid();
   S.inGame = true;
   aiSendQuestion();
 }
@@ -1041,7 +1234,8 @@ function aiEnd(){
   $("end-net").classList.add("hidden"); $("end-solo").classList.remove("hidden");
   $("end-title").textContent = won ? "🏆 ¡Le ganaste a la IA!" : (tie ? "🤝 ¡Empate con la IA!" : "🤖 La IA ganó esta vez… ¡la revancha es tuya!");
   const xpRes = sesFinish(won, AI.myScore);
-  $("end-detail").textContent = "Nivel " + (AI.levelIdx+1) + " · " + AI.level.name + " — Tú: " + AI.myScore + " pts · IA: " + AI.aiScore + " pts." + unlockedMsg + xpLine(xpRes);
+  const rkResAI = rankedFinish(won ? "win" : (tie ? "draw" : "loss"));
+  $("end-detail").textContent = "Nivel " + (AI.levelIdx+1) + " · " + AI.level.name + " — Tú: " + AI.myScore + " pts · IA: " + AI.aiScore + " pts." + unlockedMsg + xpLine(xpRes) + rankedLine(rkResAI);
   paintPodium(aiRows(), "me");
   $("btn-levelup").classList.toggle("hidden", !(won && AI.levelIdx < AI_LEVELS.length-1));
   show("scr-end");
@@ -1396,6 +1590,9 @@ let viewPlayers = [];         // última lista recibida (invitado) o local (anfi
 let selSource = {kind:"bank", topic:"De todo un poco"};
 let selMode = "duelo";
 let selFmt = "indiv", lastFmt = "indiv";
+let selRanked = false;        // anfitrión: la próxima ronda en vivo es ranked
+let guestRanked = false;      // invitado: la ronda en curso es ranked
+let myTeamNet = null;         // mi equipo en la ronda en vivo ('rojo'|'azul'|null)
 let lastSource = null, lastMode = "duelo", proposedSource = null;
 let G = null;                 // partida del anfitrión
 let guestStartedAt = 0;
@@ -1411,6 +1608,20 @@ function renderLobbyPlayers(){
     const d = document.createElement("div");
     d.className = "pchip" + (p.key===myKey ? " me" : "");
     d.textContent = (p.key==="host" ? "👑 " : "🙂 ") + p.name + (p.key===myKey ? " (tú)" : "");
+    if(role==="host" && p.key!=="host"){
+      const mb = document.createElement("button");
+      mb.className = "iconbtn"; mb.style.marginLeft = "6px";
+      mb.textContent = hostMuted[p.key] ? "🔊" : "🔇";
+      mb.title = hostMuted[p.key] ? "Reactivar su chat" : "Silenciar su chat";
+      mb.onclick = ()=>{
+        hostMuted[p.key] = !hostMuted[p.key];
+        const c = conns[p.key];
+        if(c && c.open) c.send({type:"chatmute", muted: !!hostMuted[p.key]});
+        toast(hostMuted[p.key] ? "🔇 Chat silenciado para " + p.name : "🔊 Chat reactivado para " + p.name);
+        renderLobbyPlayers();
+      };
+      d.appendChild(mb);
+    }
     box.appendChild(d);
   });
   if(role==="host") $("btn-start").disabled = activePlayers().length < 2;
@@ -1441,7 +1652,12 @@ function hostStartGame(source, mode){
   lastSource = source; lastMode = mode; lastFmt = fmt; proposedSource = null;
   sesStart("net");
   S.inGame = true;
-  broadcast({type:"start", mode, fmt, total:qs.length, players:standingsSnap()});
+  const hostRow0 = players.find(p=> p.key === "host");
+  myTeamNet = hostRow0 ? (hostRow0.team || null) : null;
+  if(typeof chatSyncTeamTab === "function") chatSyncTeamTab();
+  if(selRanked){ rankedBegin("net"); toast("🏆 Ronda RANKED: los PR se mueven para todos. ¡Nadie abandone! 🚪−40 PR"); }
+  else rankedVoid();
+  broadcast({type:"start", mode, fmt, ranked: !!selRanked, total:qs.length, players:standingsSnap()});
   viewPlayers = players.map(p=>({key:p.key, name:p.name, active:p.active}));
   if(mode === "ruleta") hostSpinThenSend(); else hostSendQ();
 }
@@ -1557,8 +1773,10 @@ function hostEnd(){
   broadcast({type:"end", mode:G.mode, fmt:G.fmt || "indiv", standings, winner, teamScore, teamGoal, matchCrowns, teamScores, winnerTeam, mvpName});
   const hostRow = standings.find(r=>r.key==="host");
   const hostWon = G.mode==="coop" ? teamScore >= teamGoal : (G.fmt === "equipos" ? (hostRow && winnerTeam === hostRow.team) : winner==="host");
+  const hostDraw = G.mode !== "coop" && (winner === "empate" || winnerTeam === "empate");
   const xpRes = sesFinish(hostWon, hostRow ? hostRow.score : 0);
-  renderEndNet({mode:G.mode, fmt:G.fmt || "indiv", standings, winner, teamScore, teamGoal, matchCrowns, teamScores, winnerTeam, mvpName, xp:xpRes});
+  const rkResHost = rankedFinish(hostWon ? "win" : (hostDraw ? "draw" : "loss"));
+  renderEndNet({mode:G.mode, fmt:G.fmt || "indiv", standings, winner, teamScore, teamGoal, matchCrowns, teamScores, winnerTeam, mvpName, xp:xpRes, rk:rkResHost});
   G = null; S.inGame = false;
 }
 
@@ -1590,6 +1808,7 @@ function renderEndNet(d){
   }
   if(d.matchCrowns && d.matchCrowns.length) $("end-detail").textContent += " 👑 Coronas de la partida: " + d.matchCrowns.map(c=> c.name + " (" + c.topic + ")").join(", ") + ".";
   if(d.xp) $("end-detail").textContent += xpLine(d.xp);
+  if(d.rk) $("end-detail").textContent += rankedLine(d.rk);
   $("btn-rematch").disabled = role !== "host";
   $("end-wait").classList.toggle("hidden", role==="host");
   show("scr-end");
@@ -1607,6 +1826,8 @@ function onGuestData(key, d){
     hostLobbyUpdate();
   }
   if(d.type==="ans") hostAnswer(key, d.choice, d.ms);
+  if(d.type==="chat") hostRouteChat(key, d);
+  if(d.type==="leave") hostPlayerLeft(key);
   if(d.type==="propose"){
     proposedSource = {kind:"bank", topic:d.topic};
     banner("🎯 Un jugador propone revancha de: " + d.topic + ". Al terminar, toca «Jugar revancha» para aceptarla.", true);
@@ -1614,6 +1835,20 @@ function onGuestData(key, d){
   }
 }
 function onHostData(d){
+  if(d.type==="chat"){
+    if(d.chan === "team" && d.team !== myTeamNow()) return; // seguridad extra: equipo ajeno no se lee
+    chatAdd({name: d.name || "Jugador", chan: d.chan || "all", text: chatFilter(d.text)});
+  }
+  if(d.type==="chatmute"){
+    CH.mutedByHost = !!d.muted;
+    $("chat-inp").disabled = CH.mutedByHost;
+    toast(CH.mutedByHost ? "🔇 El anfitrión silenció tu chat en esta sala." : "🔊 El anfitrión reactivó tu chat.");
+  }
+  if(d.type==="roomclosed"){
+    rankedVoid(); NET_LIVE = false; S.inGame = false;
+    banner("🚪 El anfitrión salió y la partida se canceló. Si era ranked, TUS PR no cambian (no abandonaste tú).");
+    show("scr-home");
+  }
   if(d.type==="welcome"){
     myKey = d.key; viewPlayers = d.players;
     $("lobby-status").textContent = "✅ Conectado con " + d.hostName + ". Esperando que inicie la ronda…";
@@ -1622,7 +1857,16 @@ function onHostData(d){
   if(d.type==="lobby"){ viewPlayers = d.players; renderLobbyPlayers(); }
   if(d.type==="busy"){ $("lobby-status").textContent = "⏳ Hay una ronda en curso. Espera aquí: entras en la siguiente partida."; }
   if(d.type==="full"){ banner("😕 Esa sala ya está llena (máximo " + MAX_PLAYERS + " jugadores). Pide que creen otra."); }
-  if(d.type==="start"){ viewPlayers = d.players.map(p=>({key:p.key, name:p.name, active:true})); sesStart("net"); S.inGame = true; show("scr-game"); renderScoreboard(d.players, myKey); }
+  if(d.type==="start"){
+    viewPlayers = d.players.map(p=>({key:p.key, name:p.name, active:true}));
+    const meRow = d.players.find(p=> p.key === myKey);
+    myTeamNet = meRow ? (meRow.team || null) : null;
+    guestRanked = !!d.ranked;
+    if(guestRanked){ rankedBegin("net"); toast("🏆 Ronda RANKED: ganar +25 PR · perder −15 · abandonar −40"); }
+    else rankedVoid();
+    chatSyncTeamTab();
+    sesStart("net"); S.inGame = true; show("scr-game"); renderScoreboard(d.players, myKey);
+  }
   if(d.type==="spin"){
     setRouletteButtons(false);
     show("scr-roulette");
@@ -1658,15 +1902,142 @@ function onHostData(d){
   }
   if(d.type==="end"){
     viewPlayers._s = null;
-    let xpRes = null;
+    let xpRes = null, rkResGuest = null;
     try{
       const mineRow = d.standings.find(r=>r.key===myKey);
       const wonG = d.mode==="coop" ? d.teamScore >= d.teamGoal : (d.fmt === "equipos" ? (mineRow && d.winnerTeam === mineRow.team) : d.winner===myKey);
+      const drawG = d.mode !== "coop" && (d.winner === "empate" || d.winnerTeam === "empate");
       xpRes = sesFinish(wonG, mineRow ? mineRow.score : 0);
+      rkResGuest = rankedFinish(wonG ? "win" : (drawG ? "draw" : "loss"));
     }catch(e){}
-    renderEndNet({mode:d.mode, standings:d.standings, winner:d.winner, teamScore:d.teamScore, teamGoal:d.teamGoal, matchCrowns:d.matchCrowns, xp:xpRes});
+    renderEndNet({mode:d.mode, fmt:d.fmt || "indiv", standings:d.standings, winner:d.winner, teamScore:d.teamScore, teamGoal:d.teamGoal, matchCrowns:d.matchCrowns, teamScores:d.teamScores, winnerTeam:d.winnerTeam, mvpName:d.mvpName, xp:xpRes, rk:rkResGuest});
   }
 }
+
+/* =================== CHAT DE LA PARTIDA (v2.4) ===================
+   Viaja por la misma conexión PeerJS de la sala (sin servidor). Efímero:
+   no se guarda al cerrar la partida. Canales: «Todos» y «Mi equipo»
+   (en equipos, el anfitrión solo enruta a los del mismo equipo). */
+const QUICK_PHRASES = ["¡Buena suerte! 🍀","¡Bien jugado! 👏","¡Uff, casi! 😅","¡Revancha! 🔥","Esa estaba difícil 😬"];
+const BAD_WORDS = ["puta","puto","putas","putos","mierda","pendejo","pendeja","pendejos","pendejas","chinga","chingas","chingada","chingado","verga","vergas","culo","culos","idiota","idiotas","estupido","estupida","imbecil","cabron","cabrona","pinche","pinches","marica","maricon","coño"];
+function chatFilter(text){
+  return String(text == null ? "" : text).slice(0, 120).split(/(\s+)/).map(w=>{
+    const norm = w.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ]/g, "");
+    return BAD_WORDS.indexOf(norm) >= 0 ? "🤐" : w;
+  }).join("");
+}
+let CH = { chan:"all", last:0, unread:0, open:false, mutedByHost:false };
+let hostMuted = {};   // anfitrión: key -> true si silenció a ese jugador
+let NET_LIVE = false; // hay sala en vivo (lobby/partida/fin)
+function myTeamNow(){ return myTeamNet || null; }
+function chatSyncTeamTab(){
+  const t = $("chat-tab-team"); if(!t) return;
+  const team = myTeamNow();
+  t.disabled = !team;
+  t.textContent = team ? (team === "rojo" ? "🛡️ Mi equipo 🔴" : "🛡️ Mi equipo 🔵") : "🛡️ Mi equipo";
+  if(!team && CH.chan === "team") chatSetChan("all");
+}
+function chatSetChan(c){
+  CH.chan = c;
+  document.querySelectorAll("#chat-tabs button[data-ch]").forEach(b=> b.classList.toggle("sel", b.dataset.ch === c));
+}
+function chatOnShow(id){
+  const fab = $("chat-fab"); if(!fab) return;
+  const on = NET_LIVE && (id === "scr-lobby" || id === "scr-game" || id === "scr-end");
+  fab.classList.toggle("hidden", !on);
+  if(!on) chatClosePanel();
+}
+function chatOpenPanel(){ CH.open = true; CH.unread = 0; chatBadgeSync(); $("chat-panel").classList.remove("hidden"); }
+function chatClosePanel(){ CH.open = false; const p = $("chat-panel"); if(p) p.classList.add("hidden"); }
+function chatBadgeSync(){ const b = $("chat-badge"); if(!b) return; b.textContent = CH.unread; b.classList.toggle("hidden", !(CH.unread > 0 && !CH.open)); }
+function chatAdd(m){
+  const box = $("chat-msgs"); if(!box) return;
+  const d = document.createElement("div");
+  d.className = "cmsg" + (m.me ? " me" : "") + (m.chan === "team" ? " team" : "");
+  d.innerHTML = '<span class="cn">' + esc(m.name || "Jugador") + (m.chan === "team" ? " · 🛡️ equipo" : "") + ":</span> " + esc(m.text);
+  box.appendChild(d);
+  while(box.children.length > 50) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+  if(!m.me){
+    if(!CH.open){ CH.unread++; chatBadgeSync(); }
+    sfx("chat");
+    if(QUICK_PHRASES.indexOf(m.text) >= 0 && !$("scr-game").classList.contains("hidden")){
+      setMascot("happy", (m.name || "Rival") + ": " + m.text);
+    }
+  }
+}
+function hostRouteChat(fromKey, d){
+  const sender = players.find(p=> p.key === fromKey);
+  if(!sender || hostMuted[fromKey]) return;
+  const text = chatFilter(d.text);
+  if(!text.trim()) return;
+  if(d.chan === "team"){
+    const t = sender.team; if(!t) return;
+    if(fromKey !== "host" && players[0] && players[0].team === t) chatAdd({name: sender.name, chan:"team", text});
+    Object.keys(conns).forEach(k=>{
+      const pl = players.find(p=> p.key === k), c = conns[k];
+      if(pl && pl.team === t && k !== fromKey && c && c.open) c.send({type:"chat", from: fromKey, name: sender.name, chan:"team", team: t, text});
+    });
+  } else {
+    if(fromKey !== "host") chatAdd({name: sender.name, chan:"all", text});
+    Object.keys(conns).forEach(k=>{
+      const c = conns[k];
+      if(k !== fromKey && c && c.open) c.send({type:"chat", from: fromKey, name: sender.name, chan:"all", text});
+    });
+  }
+}
+function chatSend(raw){
+  const text = chatFilter(String(raw || "").trim());
+  if(!text) return;
+  if(CH.mutedByHost){ toast("🔇 El anfitrión silenció tu chat en esta sala."); return; }
+  const now = Date.now();
+  if(now - CH.last < 700){ toast("🐢 Más despacio: un mensaje a la vez."); return; }
+  CH.last = now;
+  let chan = CH.chan;
+  if(chan === "team" && !myTeamNow()) chan = "all";
+  chatAdd({name: myNameVal(), chan, text, me:true});
+  if(role === "host") hostRouteChat("host", {chan, text});
+  else if(hostConn && hostConn.open) hostConn.send({type:"chat", chan, text});
+}
+function chatReset(){
+  CH = { chan:"all", last:0, unread:0, open:false, mutedByHost:false };
+  hostMuted = {};
+  const box = $("chat-msgs"); if(box) box.innerHTML = "";
+  chatSetChan("all"); chatClosePanel(); chatBadgeSync();
+}
+function hostPlayerLeft(key){
+  const p = players.find(x=>x.key===key);
+  if(p && p.active){ p.active = false; banner("ℹ️ " + p.name + " salió de la sala.", true); }
+  if(G){ const pending = activePlayers().filter(pl=> G.answers[pl.key] === undefined); if(!pending.length) hostReveal(); }
+  hostLobbyUpdate();
+}
+$("chat-fab").onclick = ()=>{ if(CH.open) chatClosePanel(); else chatOpenPanel(); };
+$("chat-close").onclick = chatClosePanel;
+document.querySelectorAll("#chat-tabs button[data-ch]").forEach(b=> b.onclick = ()=> chatSetChan(b.dataset.ch));
+$("chat-send").onclick = ()=>{ chatSend($("chat-inp").value); $("chat-inp").value = ""; };
+$("chat-inp").addEventListener("keydown", e=>{ if(e.key === "Enter"){ chatSend($("chat-inp").value); $("chat-inp").value = ""; } });
+(function(){ const q = $("chat-quick"); if(!q) return; QUICK_PHRASES.forEach(p=>{ const b = document.createElement("button"); b.textContent = p; b.onclick = ()=> chatSend(p); q.appendChild(b); }); })();
+
+/* ---------- Abandono de partida ranked (v2.4) ---------- */
+$("btn-abandon").onclick = ()=>{
+  if(!RK_MATCH || !RK_MATCH.active || RK_MATCH.done) return;
+  if(!confirm("¿Salir de la partida ranked? Se aplica la penalización por abandono: −40 PR.")) return;
+  rankedFinish("abandon");
+  try{ sessionStorage.setItem("duelo_ab_notice", "1"); }catch(e){}
+  if(RK_MATCH.source === "net"){
+    if(role === "host") broadcast({type:"roomclosed"});
+    else if(hostConn && hostConn.open){ try{ hostConn.send({type:"leave"}); }catch(e){} }
+  }
+  rankedVoid();
+  setTimeout(()=>{ location.href = location.pathname; }, 300);
+};
+window.addEventListener("beforeunload", ()=>{
+  if(RK_MATCH && RK_MATCH.active && !RK_MATCH.done){
+    rankedApply("abandon");
+    RK_MATCH.done = true;
+    try{ sessionStorage.setItem("duelo_ab_notice", "1"); }catch(e){}
+  }
+});
 
 /* ---------- Lobby: chips de fuente y modo ---------- */
 function buildSourceChips(){
@@ -1706,6 +2077,7 @@ $("btn-create").onclick = ()=>{
   viewPlayers = players.map(p=>({key:p.key, name:p.name, active:true}));
   peer = new Peer(PREFIX + code);
   peer.on("open", ()=>{
+    NET_LIVE = true; chatReset();
     show("scr-lobby");
     $("lobby-code").textContent = code;
     $("host-panel").classList.remove("hidden");
@@ -1742,6 +2114,7 @@ $("btn-join").onclick = ()=>{
     hostConn = peer.connect(PREFIX + code, {reliable:true});
     hostConn.on("open", ()=>{
       hostConn.send({type:"join", name: myNameVal()});
+      NET_LIVE = true; chatReset();
       show("scr-lobby");
       $("lobby-code").textContent = code;
       $("host-panel").classList.add("hidden");
@@ -1755,6 +2128,8 @@ $("btn-join").onclick = ()=>{
   peer.on("error", e=> banner(e.type==="peer-unavailable" ? "❌ No se encontró esa sala. Revisa el código o pide a tu amigo que cree la sala de nuevo." : "⚠️ Error de conexión (" + e.type + "). Inténtalo otra vez."));
 };
 $("btn-start").onclick = ()=> hostStartGame(selSource, selMode);
+$("chip-rk-on").onclick = ()=>{ selRanked = true; $("chip-rk-on").classList.add("sel"); $("chip-rk-off").classList.remove("sel"); toast("🏆 La ronda será RANKED: PR en juego para todos."); };
+$("chip-rk-off").onclick = ()=>{ selRanked = false; $("chip-rk-off").classList.add("sel"); $("chip-rk-on").classList.remove("sel"); };
 $("btn-rematch").onclick = ()=>{ if(role==="host"){ selFmt = lastFmt; hostStartGame(proposedSource || lastSource || selSource, lastMode); } };
 $("btn-home").onclick = ()=>{ location.href = location.pathname; };
 $("btn-lobby-home").onclick = ()=>{ location.href = location.pathname; };
@@ -1845,6 +2220,7 @@ const SND = {
     else if(name === "fanfare"){ [523, 659, 784, 1046, 784, 1046].forEach((f, i)=> this.tone(f, i * 0.11, 0.17, "triangle", 0.13)); }
     else if(name === "tick") this.tone(950, 0, 0.035, "square", 0.045);
     else if(name === "flip") this.tone(420, 0, 0.09, "sine", 0.09, 740);
+    else if(name === "chat") this.tone(880, 0, 0.05, "sine", 0.045, 990);
     else if(name === "spin"){ for(let i = 0; i < 11; i++) this.tone(500 + i * 26, i * (0.1 + i * 0.016), 0.04, "square", 0.05); }
   }
 };
@@ -2041,12 +2417,29 @@ function renderProfileFull(){
   const rows = TOPICS.slice(1).filter(t=> p.topics[t] && p.topics[t].tot > 0);
   if(rows.length) h += '<label>📊 Tu dominio por tema</label><div class="prof-dom">' + rows.map(t=>{ const T = p.topics[t]; return '<div class="domrow"><span>' + catIcon(t) + esc(t) + '</span><b>' + Math.round(T.ok / T.tot * 100) + "%</b></div>"; }).join("") + "</div>";
   h += "</div>";
+  const rk = loadRanked(), rkDi = rkDivOf(rk.pr), rkD = RANKED_DIVS[rkDi], rkNext = RANKED_DIVS[rkDi + 1], rkBest = rkBestEver(rk);
+  h += '<label>🏆 Ranked por temporada (separado de tu Experiencia, como en los juegos ranked)</label>';
+  h += '<div class="tworanks"><div class="rankbox"><div class="re">' + R.e + '</div><div class="rn">' + esc(R.n) + '</div><div class="rs">⭐ Experiencia permanente<br>' + p.xp + ' XP · nunca baja</div></div>' +
+    '<div class="rankbox ranked"><div class="re">' + rkD.e + '</div><div class="rn">' + esc(rkD.n) + '</div><div class="rs">🏆 Ranked · ' + seasonNameOf(rk.season) + '<br><b>' + rk.pr + ' PR</b>' + (rkNext ? ' · te faltan ' + (rkNext.pr - rk.pr) + ' para ' + rkNext.e + ' ' + rkNext.n : ' · ¡división máxima!') + '</div></div></div>';
+  if(rkNext) h += '<div class="prog"><div class="progfill" style="width:' + Math.min(100, Math.round((rk.pr - rkD.pr) / (rkNext.pr - rkD.pr) * 100)) + '%"></div></div>';
+  h += '<div class="prof-stats">Esta temporada: 🎮 ' + rk.games + ' ranked · ✅ ' + rk.wins + ' ganadas · ❌ ' + rk.losses + ' perdidas · 🤝 ' + rk.draws + ' empates · 🚪 ' + rk.abandons + ' abandonos · 🔥 mejor racha: ' + rk.bestStreak + ' victorias</div>';
+  h += '<div class="prof-stats">📜 Tu mejor registro: <b>' + esc(rkBest.div) + '</b> (' + rkBest.pr + ' PR)' + (rkBest.season ? ' · ' + seasonNameOf(rkBest.season) : '') + '. Al cambiar el mes, los PR vuelven a 0, tu mejor división queda guardada y si cerraste en 🥇 Oro o más, ganas premio de temporada.</div>';
+  if(rk.seasonPrize) h += '<div class="prof-stats">🎁 Premio de la temporada pasada: cerraste en ' + rk.seasonPrize.emoji + ' ' + esc(rk.seasonPrize.div) + ' (' + seasonNameOf(rk.seasonPrize.season) + '). ¡A repetirlo esta temporada!</div>';
+  h += '<p class="status">Reglas ranked: ganar <b>+25 PR</b> · perder <b>−15</b> · empate <b>+5</b> · abandonar <b>−40</b> · racha de 3+ victorias paga <b>×1.5</b>. Ranked se juega contra la IA en niveles altos (🩺/👑) y en salas en vivo cuando el anfitrión activa «🏆 Ranked».</p>';
   const prog = aiProgress();
   h += '<p class="status">🤖 Contra la IA: llevas desbloqueado hasta el nivel ' + (prog.unlocked + 1) + " de " + AI_LEVELS.length + ".</p>";
   h += '<label>🏆 Mis premios (insignias y desbloqueables de la mascota)</label><div class="crowns">';
   awardsOf(p).forEach(a=>{ h += '<span class="crown' + (a.got ? " got" : "") + '">' + (a.got ? a.e + " " : "🔒 ") + esc(a.n) + " <small>" + esc(a.d) + "</small></span>"; });
   h += "</div>";
   h += '<p class="status">🎩 Tu mascota hoy trae: <b>' + ({bata:"su bata de guía", gorra:"gorra de interno", esteto:"estetoscopio (¡primera corona!)", birrete:"birrete (3 coronas)", lentes:"lentes de especialista", corona:"¡la corona de Leyenda!"}[accFor(p)] || "su bata") + '</b> · Título actual: «' + RANK_TITLES[ri] + "»</p>";
+  const skNow = loadSkin();
+  h += '<label>🎩 Skin de tu mascota — elige entre tus premios desbloqueados (se ve en el HUD y en las partidas)</label><div class="crowns">';
+  h += '<span class="crown skinchip' + (skNow.acc === "auto" ? " got" : "") + '" data-skinacc="auto">✨ Automática (según tu avance)</span>';
+  awardsOf(p).forEach(a=>{ if(!AWARD_ACC[a.id]) return; h += '<span class="crown skinchip' + (a.got ? " got" : "") + (skNow.acc === a.id ? " sel" : "") + '"' + (a.got ? ' data-skinacc="' + a.id + '"' : "") + '>' + (a.got ? a.e + " " : "🔒 ") + esc(a.n) + '</span>'; });
+  h += "</div>";
+  h += '<label>🎨 Tema de color de la app — se desbloquea con tu división ranked</label><div class="crowns">';
+  RANKED_THEMES.forEach(t=>{ const un = rkDi >= t.need; h += '<span class="crown skinchip' + (un ? " got" : "") + (skNow.theme === t.id ? " sel" : "") + '"' + (un ? ' data-skinth="' + t.id + '"' : "") + '>' + (un ? "" : "🔒 ") + esc(t.n) + '</span>'; });
+  h += "</div>";
   h += '<button class="ghost" onclick="toggleMute()">' + (SND.muted ? "🔇 Sonido: apagado (toca para encender)" : "🔊 Sonido: encendido (toca para apagar)") + "</button>";
   if(p.onboarding){
     const mLbl = (OB_METHODS.find(m=> m[0] === p.onboarding.method) || [null,"🔀 Mixto: de todo"])[1];
@@ -2055,6 +2448,18 @@ function renderProfileFull(){
     h += '<button class="ghost" id="btn-ob-change">🎯 Hacer la encuesta inicial</button>';
   }
   box.innerHTML = h;
+  if(box.querySelectorAll){
+    box.querySelectorAll("[data-skinacc]").forEach(el=> el.onclick = ()=>{
+      const sk = loadSkin(); sk.acc = el.dataset.skinacc; saveSkin(sk);
+      fillMascotLines(); renderProfileFull(); renderProfile();
+      toast("🎩 Skin guardada: tu mascota ya la lleva puesta.");
+    });
+    box.querySelectorAll("[data-skinth]").forEach(el=> el.onclick = ()=>{
+      const sk = loadSkin(); sk.theme = el.dataset.skinth; saveSkin(sk);
+      applyTheme(); renderProfileFull();
+      toast("🎨 Tema de color aplicado.");
+    });
+  }
   const b = $("btn-ob-change"); if(b) b.onclick = ()=> startOnboarding();
 }
 
@@ -2162,6 +2567,17 @@ function parseNotes(text){
 renderProfile();
 fillMascotLines();
 buildWheelUI();
+applyTheme();
+(function(){
+  const rkBoot = loadRanked();
+  if(RK_CLOSE_NOTICE){
+    const c = RK_CLOSE_NOTICE; RK_CLOSE_NOTICE = null;
+    setTimeout(()=> banner("🏁 Cerró " + seasonNameOf(c.entry.season) + ": terminaste en " + c.entry.emoji + " " + c.entry.div + " (" + c.entry.pr + " PR). Tus PR volvieron a 0 para " + seasonNameOf(rkBoot.season) + (c.prize ? " · 🎁 ¡Premio de temporada por cerrar en Oro o más! Míralo en tu Perfil." : "") + " ¡A darle!", true), 1500);
+  }
+  try{
+    if(sessionStorage.getItem("duelo_ab_notice")){ sessionStorage.removeItem("duelo_ab_notice"); setTimeout(()=> toast("🚪 Tu última partida ranked quedó como abandono: −40 PR aplicados."), 1800); }
+  }catch(e){}
+})();
 
 /* Pantalla de carga breve + primera vez (encuesta) + PWA */
 setTimeout(()=>{ const sp = $("splash"); if(sp){ sp.classList.add("out"); setTimeout(()=>{ try{ sp.remove(); }catch(e){} }, 600); } }, 950);
