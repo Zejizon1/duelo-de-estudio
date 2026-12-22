@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#46178f">
+<meta name="theme-color" content="#0284c7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,81 +18,81 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { height: 100%; }
-  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; color: #f1f5f9;
+  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1e293b;
     height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
-    background: #46178f; -webkit-tap-highlight-color: transparent; }
-  /* Fondo vivo: gradiente + elementos flotantes sutiles */
+    background: #bae6fd; -webkit-tap-highlight-color: transparent; }
+  /* Fondo vivo CLARO: gradiente pastel cielo → amarillo → durazno + elementos flotantes */
   #bgfx { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
-    background: linear-gradient(160deg, #1e1b4b 0%, #46178f 34%, #7c3aed 62%, #b91c6d 100%); }
-  #bgfx span { position: absolute; opacity: .13; animation: floaty 9s ease-in-out infinite; will-change: transform; }
+    background: linear-gradient(165deg, #7dd3fc 0%, #e0f2fe 32%, #fef9c3 64%, #ffedd5 100%); }
+  #bgfx span { position: absolute; opacity: .16; animation: floaty 9s ease-in-out infinite; will-change: transform; }
   @keyframes floaty { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-20px) rotate(7deg); } }
   /* Cáscara de app: sin scroll de página; cada pantalla vive en su tarjeta */
   .wrap { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 660px; margin: 0 auto;
-    display: flex; flex-direction: column; padding: 10px 12px 8px; position: relative; z-index: 1; }
+    display: flex; flex-direction: column; padding: 8px 10px 6px; position: relative; z-index: 1; }
   .wrap > .card, .wrap > #scr-game { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
     scrollbar-width: none; -ms-overflow-style: none; }
   .wrap > .card::-webkit-scrollbar, .wrap > #scr-game::-webkit-scrollbar,
   #scr-game > .card::-webkit-scrollbar { display: none; }
-  #scr-game { display: flex; flex-direction: column; }
+  #scr-game { display: flex; flex-direction: column; gap: 8px; }
   #scr-game > .card { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; margin-bottom: 0; }
   /* Pantalla de carga */
-  #splash { position: fixed; inset: 0; background: linear-gradient(160deg, #1e1b4b, #46178f 55%, #b91c6d); z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: opacity .45s ease; }
+  #splash { position: fixed; inset: 0; background: linear-gradient(165deg, #7dd3fc, #e0f2fe 45%, #fef9c3); z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: opacity .45s ease; }
   #splash.out { opacity: 0; pointer-events: none; }
   #splash .logo { width: 110px; height: 110px; animation: pop .6s ease; }
-  #splash .nm { font-size: 30px; font-weight: 900; letter-spacing: .5px; }
-  #splash .sb { color: #ddd6fe; font-size: 16px; }
+  #splash .nm { font-size: 30px; font-weight: 900; letter-spacing: .5px; color: #0c4a6e; }
+  #splash .sb { color: #64748b; font-size: 16px; }
   @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  /* HUD de juego: mascota/rango + barra de XP + coronas, siempre arriba */
-  #hud { display: flex; align-items: center; gap: 10px; background: rgba(15,10,40,.55);
-    border: 2px solid rgba(255,255,255,.13); border-radius: 18px; padding: 8px 12px; margin-bottom: 8px;
-    backdrop-filter: blur(4px); box-shadow: 0 6px 16px rgba(0,0,0,.25); flex: 0 0 auto; }
-  #hud .hav { font-size: 28px; background: linear-gradient(180deg, #8b5cf6, #6d28d9); width: 46px; height: 46px;
-    border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 #4c1d95; flex: 0 0 auto; }
+  /* HUD de juego: una sola línea compacta, siempre arriba */
+  #hud { display: flex; align-items: center; gap: 9px; background: rgba(255,255,255,.92);
+    border: 2px solid #e2e8f0; border-radius: 16px; padding: 6px 10px; margin-bottom: 6px;
+    box-shadow: 0 4px 12px rgba(2,132,199,.15); flex: 0 0 auto; }
+  #hud .hav { font-size: 24px; background: linear-gradient(180deg, #38bdf8, #0284c7); width: 40px; height: 40px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 #0369a1; flex: 0 0 auto; }
   #hud .hmid { flex: 1; min-width: 0; }
-  #hud .hrank { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #hud .hbar { height: 12px; background: rgba(255,255,255,.16); border-radius: 999px; overflow: hidden; margin-top: 4px; }
-  #hud .hfill { height: 100%; width: 0%; background: linear-gradient(90deg, #facc15, #f97316); border-radius: 999px; transition: width .8s ease; }
-  #hud .hchips { display: flex; flex-direction: column; gap: 1px; font-size: 13px; font-weight: 800; text-align: right; flex: 0 0 auto; }
-  /* Barra inferior tipo app de juego */
-  #tabbar { position: relative; z-index: 90; display: flex; gap: 6px; background: rgba(15,10,40,.97);
-    border-top: 2px solid rgba(255,255,255,.14); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); backdrop-filter: blur(6px); }
-  #tabbar button { flex: 1; background: none; border: none; color: #a5b4fc; font-size: 13px; font-weight: 800; padding: 8px 2px 9px; margin: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: none; }
+  #hud .hrank { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0c4a6e; }
+  #hud .hbar { height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 3px; }
+  #hud .hfill { height: 100%; width: 0%; background: linear-gradient(90deg, #facc15, #fb923c); border-radius: 999px; transition: width .8s ease; }
+  #hud .hchips { display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; font-weight: 800; text-align: right; flex: 0 0 auto; color: #475569; }
+  /* Barra inferior tipo app de juego (clara) */
+  #tabbar { position: relative; z-index: 90; display: flex; gap: 6px; background: rgba(255,255,255,.97);
+    border-top: 2px solid #e2e8f0; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); }
+  #tabbar button { flex: 1; background: none; border: none; color: #64748b; font-size: 13px; font-weight: 800; padding: 7px 2px 8px; margin: 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: none; }
   #tabbar button:active { transform: none; box-shadow: none; }
   #tabbar button .ti { font-size: 24px; line-height: 1; transition: transform .15s ease; }
-  #tabbar button.on { color: #fff; background: linear-gradient(180deg, #8b5cf6, #7c3aed); box-shadow: 0 4px 0 #4c1d95; }
+  #tabbar button.on { color: #fff; background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 4px 0 #0369a1; }
   #tabbar button.on .ti { transform: scale(1.22); animation: tabpop .35s ease; }
   @keyframes tabpop { 0% { transform: scale(.6); } 60% { transform: scale(1.45); } 100% { transform: scale(1.22); } }
-  /* Botones de respuesta estilo Kahoot */
+  /* Botones de respuesta estilo Kahoot (colores vivos de siempre) */
   .kopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .kopts .opt { margin-top: 0; min-height: 86px; display: flex; align-items: center; gap: 9px; text-align: left; font-size: 18px; line-height: 1.3; padding: 14px 12px; border-radius: 18px; color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+  .kopts .opt { margin-top: 0; min-height: 78px; display: flex; align-items: center; gap: 9px; text-align: left; font-size: 17.5px; line-height: 1.3; padding: 12px; border-radius: 18px; color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.22); }
   .kopts .opt .kshape { font-size: 24px; flex: 0 0 auto; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
   .kopts .opt.k0 { background: #e21b3c; } .kopts .opt.k1 { background: #1368ce; }
   .kopts .opt.k2 { background: #d89e00; } .kopts .opt.k3 { background: #26890c; }
-  .kopts .opt:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
-  .kopts .opt.sel { outline: 4px solid #fff; outline-offset: -2px; }
-  .kopts .opt.good { filter: brightness(1.3) saturate(1.2); outline: 4px solid #fff; outline-offset: -2px; }
-  .kopts .opt.bad { filter: grayscale(.7) brightness(.55); outline: 4px solid #ef4444; outline-offset: -2px; }
+  .kopts .opt:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.22); }
+  .kopts .opt.sel { outline: 4px solid #0c4a6e; outline-offset: -2px; }
+  .kopts .opt.good { filter: brightness(1.12) saturate(1.2); outline: 4px solid #fff; outline-offset: -2px; }
+  .kopts .opt.bad { filter: grayscale(.7) brightness(.6); outline: 4px solid #ef4444; outline-offset: -2px; }
   .kopts .opt.dim { opacity: .38; }
-  .kopts .opt.tf { min-height: 96px; font-size: 22px; justify-content: center; }
+  .kopts .opt.tf { min-height: 88px; font-size: 21px; justify-content: center; }
   /* Ordena (puzzle) y respuesta escrita */
-  .ordzone { background: #0f172a; border: 2px dashed #64748b; border-radius: 16px; padding: 12px; min-height: 58px; margin-bottom: 10px; }
-  .ordzone .zlbl { font-size: 13px; color: #94a3b8; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; }
-  .orditem { display: block; width: 100%; background: #334155; box-shadow: 0 4px 0 rgba(0,0,0,.3); margin-top: 8px; text-align: left; font-size: 17px; padding: 13px; }
-  .orditem:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
-  .orditem.in { background: #1368ce; }
+  .ordzone { background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 16px; padding: 11px; min-height: 54px; margin-bottom: 9px; }
+  .ordzone .zlbl { font-size: 12.5px; color: #64748b; font-weight: 700; letter-spacing: 1px; margin-bottom: 7px; }
+  .orditem { display: block; width: 100%; background: #e2e8f0; color: #1e293b; box-shadow: 0 4px 0 #b6c2d2; margin-top: 8px; text-align: left; font-size: 16.5px; padding: 12px; }
+  .orditem:active { transform: translateY(3px); box-shadow: 0 1px 0 #b6c2d2; }
+  .orditem.in { background: #0ea5e9; color: #fff; box-shadow: 0 4px 0 #0369a1; }
   .orditem .num { display: inline-block; background: #facc15; color: #111827; border-radius: 999px; width: 24px; height: 24px; text-align: center; line-height: 24px; font-weight: 800; margin-right: 8px; font-size: 14px; }
   .typein { display: flex; gap: 10px; }
   .typein input { flex: 1; }
-  .typein button { width: auto; margin-top: 0; padding: 13px 20px; }
+  .typein button { width: auto; margin-top: 0; padding: 12px 20px; }
   /* Ruleta Preguntados */
-  .wheelwrap { position: relative; width: min(250px, 62vw); height: min(250px, 62vw); margin: 14px auto; }
-  .wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 10px 30px rgba(0,0,0,.45); transition: transform 2.4s cubic-bezier(.12,.8,.16,1); }
-  .wheelptr { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 30px; z-index: 2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
-  .wheelhub { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: #fff; color: #46178f; border-radius: 50%; width: 86px; height: 86px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.4); padding: 6px; }
+  .wheelwrap { position: relative; width: min(215px, 58vw); height: min(215px, 58vw); margin: 8px auto; }
+  .wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 10px 26px rgba(2,132,199,.30); transition: transform 2.4s cubic-bezier(.12,.8,.16,1); }
+  .wheelptr { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 30px; z-index: 2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+  .wheelhub { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: #fff; color: #0284c7; border-radius: 50%; width: 82px; height: 82px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; text-align: center; box-shadow: 0 4px 14px rgba(2,132,199,.3); padding: 6px; }
   .catlegend { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; }
-  .catlegend span { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 5px 10px; color: #fff; }
-  .crownchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .crownchips span.has { outline: 2px solid #facc15; }
+  .catlegend span { font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 5px 10px; color: #fff; }
+  .crownchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .crownchips span.has { outline: 2px solid #f59e0b; }
   /* Confeti ligero */
   .confetto { position: fixed; top: -16px; z-index: 120; width: 10px; height: 16px; border-radius: 2px; pointer-events: none; animation: cfall linear forwards; }
   @keyframes cfall { to { transform: translateY(105vh) rotate(720deg); opacity: .9; } }
@@ -106,193 +106,270 @@
   .kopts .opt.bad { animation: shake .35s ease; }
   .mascotline svg, .qmascot svg, #end-mascot svg { animation: breathe 3.2s ease-in-out infinite; transform-origin: 50% 92%; }
   @keyframes breathe { 0%,100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.05) translateY(-2px); } }
-  .mascotline { display: flex; align-items: center; gap: 10px; background: linear-gradient(90deg, rgba(124,58,237,.35), rgba(37,99,235,.25)); border: 2px solid rgba(255,255,255,.10); border-radius: 18px; padding: 8px 12px; margin-bottom: 12px; }
-  .mascotline .bubble { font-size: 15px; color: #1e293b; background: #fff; border-radius: 14px; padding: 8px 12px; line-height: 1.4; font-weight: 600; }
-  .qmascot { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; min-height: 56px; }
-  .qmascot .bubble { background: #fff; border-radius: 16px; padding: 9px 13px; font-size: 15.5px; line-height: 1.4; color: #1e293b; position: relative; font-weight: 600; }
+  .mascotline { display: flex; align-items: center; gap: 10px; background: linear-gradient(90deg, rgba(56,189,248,.18), rgba(34,197,94,.15)); border: 2px solid #e2e8f0; border-radius: 18px; padding: 7px 11px; margin-bottom: 10px; }
+  .mascotline .bubble { font-size: 14.5px; color: #1e293b; background: #fff; border: 2px solid #e2e8f0; border-radius: 14px; padding: 7px 11px; line-height: 1.4; font-weight: 600; }
+  .qmascot { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; min-height: 52px; }
+  .qmascot .bubble { background: #fff; border: 2px solid #e2e8f0; border-radius: 16px; padding: 8px 12px; font-size: 15px; line-height: 1.4; color: #1e293b; position: relative; font-weight: 600; }
   .mascotsrow { display: flex; align-items: flex-end; gap: 6px; }
-  .mutebtn { width: auto; margin: 0; padding: 8px 12px; font-size: 17px; background: #334155; border-radius: 999px; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
-  h1 { font-size: clamp(19px, 5.4vw, 25px); text-align: center; margin: 2px 0 2px; font-weight: 900; letter-spacing: .3px; flex: 0 0 auto; }
-  h2 { font-size: 22px; margin-bottom: 10px; }
-  .sub { text-align: center; color: #ddd6fe; font-size: 13.5px; margin-bottom: 8px; flex: 0 0 auto; }
-  .card { background: linear-gradient(180deg, #232f4d 0%, #1c2742 100%); border: 2px solid rgba(255,255,255,.08); border-radius: 24px; padding: 18px; margin-bottom: 12px; box-shadow: 0 12px 26px rgba(0,0,0,.32); animation: fadein .28s ease; }
+  .mutebtn { width: auto; margin: 0; padding: 8px 12px; font-size: 17px; background: #e2e8f0; color: #334155; border-radius: 999px; box-shadow: 0 3px 0 #b6c2d2; }
+  h1 { font-size: clamp(17px, 5vw, 22px); text-align: center; margin: 0; font-weight: 900; letter-spacing: .3px; flex: 0 0 auto; color: #0c4a6e; }
+  h2 { font-size: 20px; margin-bottom: 8px; color: #0c4a6e; }
+  .sub { text-align: center; color: #64748b; font-size: 12.5px; margin-bottom: 6px; flex: 0 0 auto; }
+  .card { background: #ffffff; border: 2px solid #e8eef5; border-radius: 22px; padding: 14px; margin-bottom: 10px; box-shadow: 0 10px 24px rgba(2,132,199,.13); animation: fadein .28s ease; }
   @keyframes fadein { from { opacity: 0; transform: translateY(10px) scale(.995); } to { opacity: 1; transform: none; } }
   #scr-home { border-top: 6px solid #22c55e; }
-  #scr-play { border-top: 6px solid #8b5cf6; }
+  #scr-play { border-top: 6px solid #0ea5e9; }
   #scr-minis { border-top: 6px solid #f97316; }
-  #scr-profile { border-top: 6px solid #facc15; }
-  #scr-lobby { border-top: 6px solid #38bdf8; }
+  #scr-profile { border-top: 6px solid #f59e0b; }
+  #scr-lobby { border-top: 6px solid #0ea5e9; }
   #scr-game > .card { border-top: 6px solid #f59e0b; }
-  #scr-end { border-top: 6px solid #facc15; }
-  label { display: block; font-size: 15px; color: #cbd5e1; margin: 12px 0 6px; font-weight: 600; }
-  input, select, textarea { width: 100%; font-size: 18px; padding: 13px; border-radius: 14px; border: 2px solid #334155; background: #0f172a; color: #f1f5f9; font-family: inherit; }
-  input:focus, select:focus, textarea:focus { outline: 3px solid #8b5cf6; border-color: #8b5cf6; }
-  textarea { min-height: 90px; resize: vertical; }
+  #scr-end { border-top: 6px solid #f59e0b; }
+  label { display: block; font-size: 14px; color: #475569; margin: 9px 0 5px; font-weight: 700; }
+  input, select, textarea { width: 100%; font-size: 17px; padding: 11px; border-radius: 14px; border: 2px solid #cbd5e1; background: #f8fafc; color: #1e293b; font-family: inherit; }
+  input:focus, select:focus, textarea:focus { outline: 3px solid #38bdf8; border-color: #0ea5e9; }
+  textarea { min-height: 84px; resize: vertical; }
   /* Botones "chunky": borde inferior 3D que se hunde al tocar */
-  button { width: 100%; font-size: 19px; font-weight: 800; padding: 15px; border-radius: 16px; border: none; cursor: pointer; margin-top: 12px; background: #2563eb; color: #fff; box-shadow: 0 5px 0 #1e40af; transition: transform .07s ease, box-shadow .07s ease, filter .15s ease; }
-  button:active { transform: translateY(4px); box-shadow: 0 1px 0 #1e40af; }
+  button { width: 100%; font-size: 17px; font-weight: 800; padding: 12px; border-radius: 15px; border: none; cursor: pointer; margin-top: 10px; background: #0ea5e9; color: #fff; box-shadow: 0 5px 0 #0369a1; transition: transform .07s ease, box-shadow .07s ease, filter .15s ease; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 #0369a1; }
   button.green { background: #22c55e; box-shadow: 0 5px 0 #15803d; }
   button.green:active { box-shadow: 0 1px 0 #15803d; }
-  button.purple { background: #8b5cf6; box-shadow: 0 5px 0 #6d28d9; }
-  button.purple:active { box-shadow: 0 1px 0 #6d28d9; }
+  button.purple { background: #f43f5e; box-shadow: 0 5px 0 #be123c; }
+  button.purple:active { box-shadow: 0 1px 0 #be123c; }
   button.orange { background: #f97316; box-shadow: 0 5px 0 #c2410c; }
   button.orange:active { box-shadow: 0 1px 0 #c2410c; }
-  button.ghost { background: #475569; box-shadow: 0 5px 0 #1e293b; }
-  button.ghost:active { box-shadow: 0 1px 0 #1e293b; }
-  button.small { width: auto; font-size: 15px; padding: 9px 13px; margin-top: 0; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
-  button.small:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+  button.ghost { background: #e8eef5; color: #334155; box-shadow: 0 5px 0 #b6c2d2; }
+  button.ghost:active { box-shadow: 0 1px 0 #b6c2d2; }
+  button.small { width: auto; font-size: 14px; padding: 8px 12px; margin-top: 0; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+  button.small:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
   button:disabled { opacity: .45; }
-  .code { font-size: 44px; font-weight: 800; letter-spacing: 6px; text-align: center; color: #facc15; margin: 8px 0; }
+  .code { font-size: 42px; font-weight: 800; letter-spacing: 6px; text-align: center; color: #ea580c; margin: 6px 0; }
   .hidden { display: none !important; }
-  .scorebar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; flex: 0 0 auto; }
-  .score { display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,.85); border: 2px solid rgba(255,255,255,.07); border-radius: 16px; padding: 9px 14px; }
-  .score .nm { font-size: 16px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .score .pt { font-size: 24px; font-weight: 800; }
-  .score.me { outline: 2px solid #38bdf8; }
-  .score.lead { outline: 2px solid #facc15; }
-  .qtext { font-size: clamp(18px, 2.6dvh + 12px, 21px); line-height: 1.5; white-space: pre-line; background: #0f172a; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
-  .topic { display: inline-block; border-radius: 999px; padding: 5px 13px; font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #fff; }
-  .opt { background: #334155; box-shadow: 0 4px 0 rgba(0,0,0,.3); text-align: left; font-weight: 700; animation: fadein .2s ease; }
-  .opt:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
-  .opt.sel { background: #2563eb; }
-  .opt.good { background: #16a34a !important; }
-  .opt.bad { background: #dc2626 !important; }
+  .scorebar { display: flex; flex-direction: column; gap: 7px; margin-bottom: 0; flex: 0 0 auto; }
+  .score { display: flex; justify-content: space-between; align-items: center; background: #ffffff; border: 2px solid #e8eef5; border-radius: 16px; padding: 8px 13px; }
+  .score .nm { font-size: 15.5px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .score .pt { font-size: 23px; font-weight: 800; color: #0c4a6e; }
+  .score.me { outline: 2px solid #0ea5e9; }
+  .score.lead { outline: 2px solid #f59e0b; }
+  .qtext { font-size: clamp(17.5px, 2.6dvh + 11px, 20.5px); line-height: 1.45; white-space: pre-line; background: #fffbeb; border: 2px solid #fde68a; border-radius: 16px; padding: 13px; margin-bottom: 10px; color: #1e293b; }
+  .topic { display: inline-block; border-radius: 999px; padding: 5px 13px; font-size: 13.5px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+  .opt { background: #eef4fa; color: #1e293b; box-shadow: 0 4px 0 #c3d3e6; text-align: left; font-weight: 700; animation: fadein .2s ease; }
+  .opt:active { transform: translateY(3px); box-shadow: 0 1px 0 #c3d3e6; }
+  .opt.sel { background: #0ea5e9; color: #fff; box-shadow: 0 4px 0 #0369a1; }
+  .opt.good { background: #16a34a !important; color: #fff; }
+  .opt.bad { background: #dc2626 !important; color: #fff; }
   .opt:disabled { opacity: .92; }
-  .timerbar { height: 12px; background: #334155; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
-  .timerfill { height: 100%; background: linear-gradient(90deg, #facc15, #f97316); border-radius: 999px; transition: width .25s linear; }
-  .timer { font-size: 17px; text-align: center; color: #facc15; font-weight: 800; margin-bottom: 8px; }
-  .why { font-size: 17px; line-height: 1.55; }
-  .why b { color: #4ade80; }
-  .tip { background: #422006; border-radius: 14px; padding: 12px; font-size: 16px; margin-top: 12px; line-height: 1.5; }
-  .tech { background: #0f172a; border-radius: 14px; padding: 12px; font-size: 16px; margin-top: 12px; white-space: pre-line; line-height: 1.6; }
-  .status { text-align: center; font-size: 17px; color: #cbd5e1; padding: 10px; line-height: 1.5; }
-  .banner { background: #7f1d1d; border-radius: 16px; padding: 14px; font-size: 17px; text-align: center; margin-bottom: 10px; line-height: 1.5; flex: 0 0 auto; }
-  .banner.info { background: #1e3a5f; }
-  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); background: #facc15; color: #111827; font-weight: 800; font-size: 16px; padding: 12px 18px; border-radius: 999px; z-index: 150; box-shadow: 0 6px 24px rgba(0,0,0,.5); text-align: center; max-width: 92vw; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .chip { flex: 1 1 30%; background: #334155; box-shadow: 0 4px 0 rgba(0,0,0,.3); font-size: 16px; padding: 12px 6px; margin-top: 0; }
-  .chip:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
-  .chip.sel { background: linear-gradient(180deg, #8b5cf6, #7c3aed); box-shadow: 0 4px 0 #4c1d95; }
-  .big { font-size: 24px; text-align: center; font-weight: 800; margin: 10px 0; line-height: 1.4; }
-  a.wa { display: block; text-align: center; background: #22c55e; color: #fff; font-size: 18px; font-weight: 800; padding: 14px; border-radius: 16px; margin-top: 12px; text-decoration: none; box-shadow: 0 5px 0 #15803d; }
+  .timerbar { height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+  .timerfill { height: 100%; background: linear-gradient(90deg, #facc15, #fb923c); border-radius: 999px; transition: width .25s linear; }
+  .timer { font-size: 16px; text-align: center; color: #d97706; font-weight: 800; margin-bottom: 6px; }
+  .why { font-size: 16.5px; line-height: 1.5; color: #1e293b; }
+  .why b { color: #16a34a; }
+  .tip { background: #fef3c7; color: #92400e; border-radius: 14px; padding: 11px; font-size: 15.5px; margin-top: 10px; line-height: 1.45; }
+  .tech { background: #f0f9ff; border: 2px solid #bae6fd; color: #1e293b; border-radius: 14px; padding: 11px; font-size: 15.5px; margin-top: 10px; white-space: pre-line; line-height: 1.55; }
+  .status { text-align: center; font-size: 16px; color: #64748b; padding: 8px; line-height: 1.45; }
+  .banner { background: #fee2e2; color: #991b1b; border-radius: 16px; padding: 12px; font-size: 16px; text-align: center; margin-bottom: 8px; line-height: 1.45; flex: 0 0 auto; }
+  .banner.info { background: #dbeafe; color: #1d4ed8; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); background: #facc15; color: #111827; font-weight: 800; font-size: 16px; padding: 12px 18px; border-radius: 999px; z-index: 150; box-shadow: 0 6px 24px rgba(0,0,0,.35); text-align: center; max-width: 92vw; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+  .chip { flex: 1 1 30%; background: #eef4fa; color: #1e293b; box-shadow: 0 4px 0 #c3d3e6; font-size: 15px; padding: 9px 6px; margin-top: 0; }
+  .chip:active { transform: translateY(3px); box-shadow: 0 1px 0 #c3d3e6; }
+  .chip.sel { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 4px 0 #0369a1; }
+  .big { font-size: 23px; text-align: center; font-weight: 800; margin: 8px 0; line-height: 1.35; color: #0c4a6e; }
+  a.wa { display: block; text-align: center; background: #22c55e; color: #fff; font-size: 17px; font-weight: 800; padding: 13px; border-radius: 16px; margin-top: 10px; text-decoration: none; box-shadow: 0 5px 0 #15803d; }
   a.wa:active { transform: translateY(4px); box-shadow: 0 1px 0 #15803d; }
-  .small { font-size: 14px; color: #94a3b8; text-align: center; margin-top: 10px; line-height: 1.5; }
-  .plist { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-  .pchip { background: #0f172a; border: 2px solid #334155; border-radius: 999px; padding: 8px 14px; font-size: 16px; font-weight: 600; }
-  .pchip.me { border-color: #38bdf8; }
-  .stand { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 16px; }
-  .stand td, .stand th { padding: 8px 6px; border-bottom: 1px solid #334155; text-align: left; }
+  .small { font-size: 13px; color: #94a3b8; text-align: center; margin-top: 8px; line-height: 1.45; }
+  .plist { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+  .pchip { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 999px; padding: 7px 13px; font-size: 15.5px; font-weight: 600; color: #1e293b; }
+  .pchip.me { border-color: #0ea5e9; }
+  .stand { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15.5px; }
+  .stand td, .stand th { padding: 7px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
   .stand .r { text-align: right; font-weight: 800; }
-  .stand tr.winnerTeam td { background: rgba(250,204,21,.16); font-weight: 800; }
-  .podium { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
-  .pod { display: flex; justify-content: space-between; background: #0f172a; border-radius: 16px; padding: 12px 16px; font-size: 18px; font-weight: 700; }
-  .pod.first { background: #713f12; outline: 2px solid #facc15; font-size: 20px; }
+  .stand tr.winnerTeam td { background: rgba(245,158,11,.18); font-weight: 800; }
+  .podium { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+  .pod { display: flex; justify-content: space-between; background: #f8fafc; border: 2px solid #e8eef5; border-radius: 16px; padding: 11px 15px; font-size: 17px; font-weight: 700; color: #1e293b; }
+  .pod.first { background: #fef3c7; outline: 2px solid #f59e0b; font-size: 19px; }
   /* Flashcards */
-  .flipwrap { perspective: 1200px; margin: 14px 0; }
-  .flip { position: relative; width: 100%; min-height: min(230px, 32dvh); transform-style: preserve-3d; transition: transform .5s cubic-bezier(.4,.1,.2,1); cursor: pointer; }
+  .flipwrap { perspective: 1200px; margin: 10px 0; }
+  .flip { position: relative; width: 100%; min-height: min(200px, 30dvh); transform-style: preserve-3d; transition: transform .5s cubic-bezier(.4,.1,.2,1); cursor: pointer; }
   .flip.flipped { transform: rotateY(180deg); }
-  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 22px; line-height: 1.5; overflow-y: auto; scrollbar-width: none; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 20px; line-height: 1.45; overflow-y: auto; scrollbar-width: none; color: #fff; }
   .face::-webkit-scrollbar { display: none; }
-  .face.front { background: linear-gradient(160deg, #2563eb, #1e3a5f); }
-  .face.back { background: linear-gradient(160deg, #22c55e, #14532d); transform: rotateY(180deg); }
-  .face .tag { font-size: 13px; font-weight: 700; letter-spacing: 1px; color: #bfdbfe; margin-bottom: 10px; }
-  .face.back .tag { color: #bbf7d0; }
+  .face.front { background: linear-gradient(160deg, #38bdf8, #0284c7); }
+  .face.back { background: linear-gradient(160deg, #4ade80, #16a34a); transform: rotateY(180deg); }
+  .face .tag { font-size: 12.5px; font-weight: 700; letter-spacing: 1px; color: #e0f2fe; margin-bottom: 8px; }
+  .face.back .tag { color: #dcfce7; }
   .rowbtns { display: flex; gap: 10px; }
   .rowbtns button { flex: 1; }
   .rowline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   /* Combinar */
-  .matchgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .tile { background: #334155; border-radius: 16px; box-shadow: 0 4px 0 rgba(0,0,0,.3); padding: 14px 10px; font-size: 16px; font-weight: 700; text-align: center; cursor: pointer; line-height: 1.4; transition: transform .15s ease, background .15s ease; min-height: 64px; display: flex; align-items: center; justify-content: center; }
-  .tile.sel { background: #2563eb; transform: scale(1.03); }
-  .tile.done { background: #14532d; color: #86efac; pointer-events: none; opacity: .75; }
-  .tile.shake { animation: shake .3s ease; background: #7f1d1d; }
+  .matchgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
+  .tile { background: #e0f2fe; color: #0c4a6e; border-radius: 16px; box-shadow: 0 4px 0 #7dd3fc; padding: 12px 9px; font-size: 15.5px; font-weight: 700; text-align: center; cursor: pointer; line-height: 1.35; transition: transform .15s ease, background .15s ease; min-height: 58px; display: flex; align-items: center; justify-content: center; }
+  .tile.sel { background: #0ea5e9; color: #fff; transform: scale(1.03); }
+  .tile.done { background: #dcfce7; color: #15803d; pointer-events: none; opacity: .8; }
+  .tile.shake { animation: shake .3s ease; background: #fee2e2; }
   @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-  .prog { height: 14px; background: #334155; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+  .prog { height: 13px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0; }
   .progfill { height: 100%; background: linear-gradient(90deg, #4ade80, #22c55e); border-radius: 999px; transition: width .6s ease; }
   /* Sets */
-  .setrow, .itemrow { display: flex; align-items: center; gap: 8px; background: #0f172a; border-radius: 16px; padding: 12px; margin-top: 10px; }
+  .setrow, .itemrow { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 2px solid #e8eef5; border-radius: 16px; padding: 10px; margin-top: 8px; }
   .setrow .grow, .itemrow .grow { flex: 1; min-width: 0; }
-  .setrow .nm, .itemrow .tx { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .setrow .ds, .itemrow .ds { font-size: 14px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .iconbtn { width: auto; padding: 9px 11px; font-size: 16px; margin-top: 0; background: #334155; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
-  .iconbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
-  .iconbtn.red { background: #7f1d1d; }
-  .lvl { display: flex; gap: 12px; align-items: center; background: #0f172a; border: 2px solid rgba(255,255,255,.06); border-radius: 16px; padding: 14px; margin-top: 10px; }
-  .lvl .em { font-size: 34px; }
+  .setrow .nm, .itemrow .tx { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1e293b; }
+  .setrow .ds, .itemrow .ds { font-size: 13px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iconbtn { width: auto; padding: 8px 11px; font-size: 15px; margin-top: 0; background: #e2e8f0; color: #1e293b; box-shadow: 0 3px 0 #b6c2d2; }
+  .iconbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b6c2d2; }
+  .iconbtn.red { background: #fee2e2; color: #991b1b; box-shadow: 0 3px 0 #fca5a5; }
+  .lvl { display: flex; gap: 11px; align-items: center; background: #f8fafc; border: 2px solid #e8eef5; border-radius: 16px; padding: 11px; margin-top: 8px; }
+  .lvl .em { font-size: 30px; }
   .lvl.lock { opacity: .5; }
-  .cheer { text-align: center; font-size: 18px; font-weight: 800; color: #facc15; margin: 10px 0; line-height: 1.45; }
+  .cheer { text-align: center; font-size: 17.5px; font-weight: 800; color: #d97706; margin: 8px 0; line-height: 1.4; }
   /* Perfil y rangos */
-  .prof { background: #0f172a; border: 2px solid #334155; border-radius: 18px; padding: 14px; margin-top: 16px; }
-  .prof-head { display: flex; gap: 12px; align-items: center; }
-  .prof-em { font-size: 40px; }
-  .prof-rank { font-size: 20px; font-weight: 800; }
-  .prof-sub { font-size: 14px; color: #94a3b8; margin-top: 2px; line-height: 1.45; }
-  .crowns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .crown { background: #1e293b; border: 1px solid #334155; border-radius: 999px; padding: 5px 10px; font-size: 13px; color: #94a3b8; }
-  .crown.got { background: #713f12; border-color: #facc15; color: #fde68a; font-weight: 700; }
+  .prof { background: #f8fafc; border: 2px solid #e8eef5; border-radius: 18px; padding: 12px; margin-top: 10px; }
+  .prof-head { display: flex; gap: 11px; align-items: center; }
+  .prof-em { font-size: 38px; }
+  .prof-rank { font-size: 19px; font-weight: 800; color: #0c4a6e; }
+  .prof-sub { font-size: 13.5px; color: #64748b; margin-top: 2px; line-height: 1.4; }
+  .crowns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .crown { background: #eef4fa; border: 1px solid #dbe5ef; border-radius: 999px; padding: 5px 10px; font-size: 12.5px; color: #64748b; }
+  .crown.got { background: #fef3c7; border-color: #f59e0b; color: #92400e; font-weight: 700; }
   .crown small { opacity: .8; }
-  .prof-stats { font-size: 15px; color: #cbd5e1; margin-top: 12px; line-height: 1.5; }
-  .prof-dom { margin-top: 10px; border-top: 1px solid #334155; padding-top: 8px; }
-  .domrow { display: flex; justify-content: space-between; font-size: 14px; color: #cbd5e1; padding: 3px 0; }
-  .confetti { text-align: center; font-size: 30px; letter-spacing: 6px; margin: 6px 0; }
-  /* ===== v2.4: temas de color desbloqueables por división ranked ===== */
-  body.theme-dorado #bgfx { background: linear-gradient(160deg, #451a03 0%, #92400e 34%, #d89e00 62%, #b91c6d 100%); }
-  body.theme-cristal #bgfx { background: linear-gradient(160deg, #082f3a 0%, #155e75 34%, #0369a1 62%, #4f46e5 100%); }
+  .prof-stats { font-size: 14.5px; color: #334155; margin-top: 10px; line-height: 1.45; }
+  .prof-dom { margin-top: 8px; border-top: 1px solid #e2e8f0; padding-top: 6px; }
+  .domrow { display: flex; justify-content: space-between; font-size: 13.5px; color: #334155; padding: 2px 0; }
+  .confetti { text-align: center; font-size: 28px; letter-spacing: 6px; margin: 4px 0; }
+  /* ===== v2.5: Inicio compacto, tiles de Jugar, sub-vistas de Perfil, biblioteca ===== */
+  .namerow { display: flex; align-items: center; gap: 10px; }
+  .namerow label { margin: 0; flex: 0 0 auto; }
+  .namerow input { flex: 1; min-width: 0; }
+  .playgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
+  .tilemode { margin-top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 15px 8px 13px; min-height: 106px; border-radius: 18px; }
+  .tilemode .ti { font-size: 33px; line-height: 1.1; }
+  .tilemode .tn { font-size: 16.5px; font-weight: 800; }
+  .tilemode .ts { font-size: 12px; font-weight: 600; opacity: .9; }
+  .joinrow { display: flex; gap: 8px; }
+  .joinrow input { flex: 1; min-width: 0; text-align: center; letter-spacing: 2px; font-weight: 700; }
+  .joinrow button { width: auto; margin-top: 0; padding: 11px 20px; flex: 0 0 auto; }
+  .pftabs { display: flex; gap: 7px; margin-bottom: 10px; }
+  .pftabs .chip { margin-top: 0; flex: 1 1 0; white-space: nowrap; font-size: 13px; padding: 8px 3px; }
+  #profile-card .crown { font-size: 11px; padding: 4px 7px; }
+  [data-pfv="premios"] .crown { font-size: 11.5px; padding: 4px 8px; }
+  .awardgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .award { background: #eef4fa; border: 1px solid #dbe5ef; border-radius: 14px; padding: 7px 9px; font-size: 12px; color: #64748b; line-height: 1.3; }
+  .award b { display: block; color: #1e293b; font-size: 13px; margin-bottom: 1px; }
+  .award { padding: 6px 8px; }
+  .award .adesc { display: block; font-size: 11px; line-height: 1.25; }
+  #profile-full label { margin: 7px 0 4px; }
+  .plattile { padding: 9px; }
+  .award.got { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  #solo-chips .chip { font-size: 13.5px; padding: 8px 4px; }
+  #solo-chips .chip, #learn-bank-chips .chip { flex: 1 1 22%; }
+  #learn-bank-chips .chip { font-size: 12.5px; padding: 8px 3px; }
+  #learn-bank-chips .catsvg { display: none; }
+  #solo-levels .lvl { padding: 7px 10px; margin-top: 6px; }
+  #solo-levels .lvldesc { line-height: 1.3; }
+  #scr-solo .status { display: none; }
+  .minigrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .minigrid .tilemode { min-height: 88px; padding: 10px 4px 9px; }
+  .minigrid .tilemode .ti { font-size: 26px; }
+  .minigrid .tilemode .tn { font-size: 13.5px; }
+  .minigrid .tilemode .ts { font-size: 10.5px; line-height: 1.25; }
+  .awardgrid { margin-top: 8px; }
+  .award { padding: 5px 7px; }
+  #solo-levels .lvl .em { font-size: 26px; }
+  #solo-levels .lvl b { font-size: 14.5px; }
+  .platgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 7px; }
+  .plattile { margin-top: 0; background: #f0f9ff; color: #0c4a6e; box-shadow: 0 4px 0 #bae6fd; display: flex; align-items: center; gap: 8px; padding: 10px; font-size: 14.5px; text-align: left; border-radius: 14px; }
+  .plattile:active { transform: translateY(3px); box-shadow: 0 1px 0 #bae6fd; }
+  .plattile .pn { flex: 1; min-width: 0; font-weight: 800; }
+  .plattile .pc { font-size: 11.5px; color: #64748b; font-weight: 600; display: inline; margin-left: 4px; }
+  /* ===== v2.4: temas de color desbloqueables por división ranked (v2.5: línea clara) ===== */
+  body.theme-dorado #bgfx { background: linear-gradient(165deg, #fde68a 0%, #fef3c7 38%, #fcd34d 72%, #fef9c3 100%); }
+  body.theme-cristal #bgfx { background: linear-gradient(165deg, #a5f3fc 0%, #e0f2fe 40%, #bae6fd 74%, #e0e7ff 100%); }
   /* ===== v2.4: ranked, dos rangos lado a lado ===== */
-  .tworanks { display: flex; gap: 10px; margin-top: 12px; }
-  .rankbox { flex: 1; background: #0f172a; border: 2px solid #334155; border-radius: 16px; padding: 12px; text-align: center; }
-  .rankbox.ranked { border-color: #b45309; background: linear-gradient(180deg, #292018, #0f172a); }
-  .rankbox .re { font-size: 30px; }
-  .rankbox .rn { font-size: 16px; font-weight: 800; margin-top: 2px; }
-  .rankbox .rs { font-size: 12.5px; color: #94a3b8; margin-top: 2px; line-height: 1.4; }
+  .tworanks { display: flex; gap: 9px; margin-top: 10px; }
+  .rankbox { flex: 1; background: #ffffff; border: 2px solid #e8eef5; border-radius: 16px; padding: 11px; text-align: center; }
+  .rankbox.ranked { border-color: #f59e0b; background: linear-gradient(180deg, #fffbeb, #ffffff); }
+  .rankbox .re { font-size: 29px; }
+  .rankbox .rn { font-size: 15.5px; font-weight: 800; margin-top: 2px; color: #0c4a6e; }
+  .rankbox .rs { font-size: 12px; color: #64748b; margin-top: 2px; line-height: 1.35; }
   .skinchip { cursor: pointer; }
-  .skinchip.sel { outline: 3px solid #38bdf8; }
-  .chkrow { display: flex; align-items: center; gap: 10px; background: #0f172a; border: 2px solid #b45309; border-radius: 14px; padding: 12px; margin-top: 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .skinchip.sel { outline: 3px solid #0ea5e9; }
+  .chkrow { display: flex; align-items: center; gap: 10px; background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px; padding: 10px; margin-top: 10px; font-size: 14px; font-weight: 700; cursor: pointer; color: #1e293b; }
   .chkrow input { width: 24px; height: 24px; flex: 0 0 auto; accent-color: #f59e0b; }
   /* ===== v2.4: chat de la partida (panel deslizable, efímero) ===== */
-  #chat-fab { position: fixed; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 140; width: auto; margin: 0; padding: 12px 16px; border-radius: 999px; background: linear-gradient(180deg, #0ea5e9, #0369a1); box-shadow: 0 5px 0 #075985; font-size: 16px; }
-  #chat-fab:active { transform: translateY(3px); box-shadow: 0 2px 0 #075985; }
+  #chat-fab { position: fixed; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 140; width: auto; margin: 0; padding: 12px 16px; border-radius: 999px; background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 5px 0 #0369a1; font-size: 16px; }
+  #chat-fab:active { transform: translateY(3px); box-shadow: 0 2px 0 #0369a1; }
   #chat-badge { background: #ef4444; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 13px; margin-left: 4px; }
-  #chat-panel { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 145; width: min(94vw, 560px); background: #0b1226; border: 2px solid #38bdf8; border-radius: 20px; padding: 12px; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+  #chat-panel { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 145; width: min(94vw, 560px); background: #ffffff; border: 2px solid #38bdf8; border-radius: 20px; padding: 12px; box-shadow: 0 18px 40px rgba(15,23,42,.28); color: #1e293b; }
   #chat-panel .chat-head { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
   #chat-panel .chat-head .grow { flex: 1; }
   #chat-tabs { display: flex; gap: 6px; }
-  #chat-tabs button { width: auto; margin: 0; padding: 7px 12px; font-size: 14px; background: #334155; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
-  #chat-tabs button.sel { background: #0369a1; box-shadow: 0 3px 0 #075985; }
+  #chat-tabs button { width: auto; margin: 0; padding: 7px 12px; font-size: 14px; background: #e2e8f0; color: #334155; box-shadow: 0 3px 0 #b6c2d2; }
+  #chat-tabs button.sel { background: #0ea5e9; color: #fff; box-shadow: 0 3px 0 #0369a1; }
   #chat-tabs button:disabled { opacity: .4; }
-  #chat-close { width: auto; margin: 0; padding: 7px 11px; font-size: 14px; background: #475569; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+  #chat-close { width: auto; margin: 0; padding: 7px 11px; font-size: 14px; background: #e2e8f0; color: #334155; box-shadow: 0 3px 0 #b6c2d2; }
   #chat-msgs { height: 168px; overflow-y: auto; scrollbar-width: none; margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
   #chat-msgs::-webkit-scrollbar { display: none; }
-  .cmsg { background: #1e293b; border-radius: 12px; padding: 7px 11px; font-size: 15px; line-height: 1.35; max-width: 92%; }
-  .cmsg.me { align-self: flex-end; background: #075985; }
+  .cmsg { background: #f1f5f9; color: #1e293b; border-radius: 12px; padding: 7px 11px; font-size: 15px; line-height: 1.35; max-width: 92%; }
+  .cmsg.me { align-self: flex-end; background: #e0f2fe; }
   .cmsg.team { outline: 2px solid #22c55e; }
-  .cmsg .cn { font-weight: 800; color: #7dd3fc; font-size: 13px; }
-  .cmsg.me .cn { color: #bae6fd; }
+  .cmsg .cn { font-weight: 800; color: #0284c7; font-size: 13px; }
+  .cmsg.me .cn { color: #0369a1; }
   #chat-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  #chat-quick button { width: auto; flex: 1 1 30%; margin: 0; padding: 8px 6px; font-size: 13.5px; background: #7c3aed; box-shadow: 0 3px 0 #4c1d95; }
+  #chat-quick button { width: auto; flex: 1 1 30%; margin: 0; padding: 8px 6px; font-size: 13.5px; background: #f43f5e; box-shadow: 0 3px 0 #be123c; }
   #chat-panel .chat-row { display: flex; gap: 8px; }
   #chat-panel .chat-row input { flex: 1; font-size: 16px; padding: 11px; }
   #chat-panel .chat-row button { width: auto; margin: 0; padding: 11px 18px; font-size: 16px; }
-  /* Pantallas cortas: todo se compacta para que la partida quepa sin mover nada */
-  @media (max-height: 720px) {
-    .card { padding: 13px; }
-    h2 { font-size: 19px; margin-bottom: 6px; }
-    .sub { font-size: 11.5px; margin-bottom: 5px; }
-    #hud { padding: 6px 10px; margin-bottom: 6px; }
-    #hud .hav { width: 38px; height: 38px; font-size: 23px; }
-    button { padding: 11px; font-size: 17px; margin-top: 9px; }
-    .qtext { padding: 12px; margin-bottom: 9px; }
-    .kopts .opt { min-height: 58px; font-size: 16px; padding: 10px; }
-    .kopts .opt.tf { min-height: 68px; font-size: 19px; }
-    .qmascot { min-height: 42px; margin-bottom: 6px; }
-    .mascotline { margin-bottom: 8px; padding: 6px 10px; }
-    .flip { min-height: 168px; }
-    .face { font-size: 19px; padding: 14px; }
-    .wheelwrap { width: 180px; height: 180px; margin: 8px auto; }
-    .code { font-size: 34px; }
-    .timerbar { margin-bottom: 8px; }
-    .score { padding: 6px 12px; }
-    .score .pt { font-size: 20px; }
+  /* Pantallas cortas: todo se compacta para que cada pantalla quepa sin mover nada */
+  @media (max-height: 880px) {
+    .sub { display: none; }
+  }
+  @media (max-height: 740px) {
+    .card { padding: 11px; }
+    h1 { font-size: 16px; }
+    h2 { font-size: 18px; margin-bottom: 5px; }
+    #hud { padding: 5px 9px; margin-bottom: 5px; }
+    #hud .hav { width: 34px; height: 34px; font-size: 20px; }
+    button { padding: 10px; font-size: 16px; margin-top: 8px; }
+    .qtext { padding: 11px; margin-bottom: 8px; }
+    .kopts .opt { min-height: 54px; font-size: 15.5px; padding: 9px; }
+    .kopts .opt.tf { min-height: 62px; font-size: 18px; }
+    .qmascot { min-height: 40px; margin-bottom: 5px; }
+    .mascotline { margin-bottom: 7px; padding: 5px 9px; }
+    .flip { min-height: 150px; }
+    .face { font-size: 18px; padding: 12px; }
+    .wheelwrap { width: 168px; height: 168px; margin: 6px auto; }
+    .code { font-size: 32px; }
+    .timerbar { margin-bottom: 7px; }
+    .score { padding: 5px 11px; }
+    .score .pt { font-size: 19px; }
+    .tilemode { min-height: 86px; padding: 10px 6px 9px; }
+    .tilemode .ti { font-size: 26px; }
+    .chip { font-size: 13.5px; padding: 7px 5px; }
+    .lvl { padding: 8px; } .lvl .em { font-size: 25px; }
+    .plattile { padding: 8px; }
+    #btn-goto-play { padding: 12px !important; font-size: 20px !important; margin-top: 8px !important; }
+    .mascotline svg { width: 46px; height: 46px; }
+    #scr-home .small { display: none; }
+    #scr-profile > h2 { display: none; }
+    #solo-levels .lvl.lock .lvldesc { display: none; }
+    #scr-solo > h2 { display: none; }
+    #solo-levels .lvl { padding: 7px 9px; }
+    .tip, .tech { padding: 9px; margin-top: 8px; }
+    #scr-minis > h2 { display: none; }
+    .award { padding: 5px 7px; font-size: 11px; }
+    .award b { font-size: 12px; }
+    [data-pfv="premios"] .crown { font-size: 11px; padding: 3px 7px; }
+  }
+  @media (max-height: 700px) {
+    #profile-card .crowns .crown:nth-child(n+4) { display: none; }
+    .rk-rules { display: none; }
+    #profile-full .prof { padding: 9px; }
+    .pftabs { margin-bottom: 6px; }
+    .award .adesc { display: none; }
+    #solo-levels .lvl { padding: 5px 8px; margin-top: 4px; }
+    #scr-solo .chkrow { padding: 8px; font-size: 13px; }
+    #solo-chips { margin-top: 4px; }
+    #plat-sets .pc { display: none; }
+    #learn-bank-chips .chip { font-size: 12px; padding: 7px 2px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -303,7 +380,7 @@
 <body>
 <div id="bgfx" aria-hidden="true"><span style="left:6%;top:12%;font-size:44px">📐</span><span style="left:84%;top:9%;font-size:38px;animation-delay:-2s">🧪</span><span style="left:12%;top:74%;font-size:36px;animation-delay:-4s">📚</span><span style="left:88%;top:66%;font-size:42px;animation-delay:-1s">✏️</span><span style="left:70%;top:86%;font-size:30px;animation-delay:-6s">🔢</span><span style="left:30%;top:4%;font-size:28px;animation-delay:-3s">🎓</span></div>
 <div id="splash">
-  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="22" fill="#fff"/><text x="50" y="44" font-size="30" text-anchor="middle">⚔️</text><text x="50" y="76" font-size="21" font-weight="900" text-anchor="middle" fill="#46178f" font-family="Arial">DE</text></svg>
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="22" fill="#fff"/><text x="50" y="44" font-size="30" text-anchor="middle">⚔️</text><text x="50" y="76" font-size="21" font-weight="900" text-anchor="middle" fill="#0284c7" font-family="Arial">DE</text></svg>
   <div class="nm">⚔️ Duelo de Estudio</div>
   <div class="sb">Estudiar jugando · EXANI-II y UNAM</div>
 </div>
@@ -315,29 +392,29 @@
   <div id="banner" class="banner hidden"></div>
   <div id="toast" class="toast hidden"></div>
 
-  <!-- INICIO (fusionado: perfil + jugar + continúa) -->
+  <!-- INICIO (simple: nombre + JUGAR + continúa + progreso compacto) -->
   <div id="scr-home" class="card">
-    <label>Tu nombre</label>
-    <input id="inp-name" maxlength="20" placeholder="Ej. Jonathan">
-    <div id="profile-card" class="prof hidden"></div>
-    <button class="green" id="btn-goto-play" style="font-size:22px;padding:19px">▶️ JUGAR</button>
-    <label style="margin-top:18px">⏩ Continúa donde ibas</label>
+    <div class="namerow"><label>Tu nombre</label><input id="inp-name" maxlength="20" placeholder="Ej. Jonathan"></div>
+    <button class="green" id="btn-goto-play" style="font-size:23px;padding:17px;margin-top:12px">▶️ JUGAR</button>
     <div id="home-continua"></div>
-    <p class="small">Gratis, sin cuentas. Cada quien desde su celular, donde esté.<br>Versión <span id="ver-label"></span> · se actualiza sola ✨</p>
+    <div id="profile-card" class="prof hidden"></div>
+    <p class="small">Gratis, sin cuentas · Versión <span id="ver-label"></span> · se actualiza sola ✨</p>
   </div>
 
-  <!-- JUGAR (un solo flujo: solo o con amigos) -->
+  <!-- JUGAR (tiles grandes: icono + nombre + qué hace) -->
   <div id="scr-play" class="card hidden">
     <h2>🎮 Jugar</h2>
-    <label>🙋 Solo</label>
-    <button class="purple" id="btn-solo">🤖 Contra la IA — por niveles</button>
-    <button class="orange" id="btn-roulette">🎡 Clásico Preguntados — ruleta de categorías</button>
-    <label style="margin-top:20px">👥 Con amigos en vivo</label>
-    <button class="green" id="btn-create">🏠 Crear sala (hasta 8 jugadores)</button>
-    <label>…o únete con el código de un amigo</label>
-    <input id="inp-code" maxlength="5" placeholder="Código de 5 letras" style="text-transform:uppercase">
-    <button id="btn-join">🔗 Unirme a la sala</button>
-    <p class="small">En la sala eliges el modo: ⚔️ Duelo · 🤝 Cooperativo · 🎡 Clásico ruleta por turnos.</p>
+    <div class="playgrid">
+      <button class="tilemode" id="btn-solo"><span class="ti">🤖</span><span class="tn">Contra la IA</span><span class="ts">Niveles contra el robot</span></button>
+      <button class="tilemode orange" id="btn-roulette"><span class="ti">🎡</span><span class="tn">Clásico ruleta</span><span class="ts">Ruleta de categorías</span></button>
+      <button class="tilemode green" id="btn-create"><span class="ti">🏠</span><span class="tn">Crear sala</span><span class="ts">Amigos en vivo · hasta 8</span></button>
+      <button class="tilemode purple" id="btn-join-tile"><span class="ti">🔗</span><span class="tn">Unirme a sala</span><span class="ts">Con el código de un amigo</span></button>
+    </div>
+    <div id="join-box" class="hidden">
+      <label>Escribe el código de 5 letras</label>
+      <div class="joinrow"><input id="inp-code" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase"><button id="btn-join">Entrar</button></div>
+    </div>
+    <p class="small">En la sala eliges: ⚔️ Duelo · 🤝 Cooperativo · 🎡 Ruleta por turnos.</p>
   </div>
 
   <!-- PERFIL (progreso completo) -->
@@ -350,7 +427,7 @@
   <!-- RULETA (Clásico Preguntados, solo) -->
   <div id="scr-roulette" class="card hidden">
     <h2>🎡 Clásico Preguntados</h2>
-    <p class="status" id="roulette-status">Gira la ruleta: la categoría que caiga es la que respondes. Junta 3 aciertos de una categoría para ganar su corona de la partida 👑</p>
+    <p class="status" id="roulette-status">Gira y responde la categoría que caiga. 3 aciertos de una categoría = su corona 👑</p>
     <div class="wheelwrap">
       <div class="wheelptr">🔻</div>
       <div class="wheel" id="wheel"></div>
@@ -359,8 +436,7 @@
     <div class="catlegend" id="roulette-legend"></div>
     <div class="crownchips" id="roulette-crowns"></div>
     <button class="green" id="btn-spin">🎡 Girar la ruleta</button>
-    <button class="ghost" id="btn-roulette-end">🏁 Terminar partida</button>
-    <button class="ghost" id="btn-roulette-home">Salir</button>
+    <div class="rowbtns"><button class="ghost" id="btn-roulette-end">🏁 Terminar</button><button class="ghost" id="btn-roulette-home">Salir</button></div>
   </div>
 
   <!-- ENCUESTA INICIAL -->
@@ -454,12 +530,10 @@
   <!-- SOLO CONTRA LA IA -->
   <div id="scr-solo" class="card hidden">
     <h2>🤖 Solo contra la IA</h2>
-    <p class="status">Entrena cuando tu amigo no pueda. Gana un nivel para desbloquear el siguiente. ¡Un reto sano contra ti mismo!</p>
-    <label>Tema o set</label>
+    <p class="status">Desbloquea niveles ganando 🏆</p>
     <div class="chips" id="solo-chips"></div>
-    <label>Nivel del rival</label>
     <div id="solo-levels"></div>
-    <label class="chkrow"><input type="checkbox" id="chk-ranked-ai"> 🏆 Partida ranked (+PR) — solo en niveles altos: 🩺 Casi médico y 👑 Leyenda. Ganar +25 PR · perder −15 · racha de 3+ paga ×1.5</label>
+    <label class="chkrow"><input type="checkbox" id="chk-ranked-ai"> 🏆 Ranked 🩺/👑: +25 · −15 · racha ×1.5</label>
     <button class="ghost" id="btn-solo-home">⬅️ Volver</button>
   </div>
 
@@ -476,19 +550,17 @@
   <!-- APRENDER: minijuegos Quizlet fusionados, una sola fuente -->
   <div id="scr-minis" class="card hidden">
     <h2>📚 Aprender</h2>
-    <div class="mascotline" data-mascot="Aquí entrenas sin presión: tarjetas, aprender y combinar. ¡A tu ritmo!"></div>
-    <label>¿Qué quieres practicar? (una sola fuente para los tres juegos)</label>
     <div class="chips" id="learn-bank-chips"></div>
     <div class="chips" id="learn-set-chips"></div>
-    <label>Elige el juego</label>
-    <button class="purple" data-mini="cards">🃏 Tarjetas — voltea, recuerda y califícate</button>
-    <button class="orange" data-mini="learn">🧠 Aprender — lo que fallas regresa hasta dominarlo</button>
-    <button data-mini="match">⏱️ Combinar — une los pares contra reloj</button>
-    <label style="margin-top:18px">🏛️ Biblioteca — sets de la plataforma</label>
+    <div class="minigrid">
+      <button class="tilemode purple" data-mini="cards"><span class="ti">🃏</span><span class="tn">Tarjetas</span><span class="ts">Voltea y califícate</span></button>
+      <button class="tilemode orange" data-mini="learn"><span class="ti">🧠</span><span class="tn">Aprender</span><span class="ts">Repite lo que fallas</span></button>
+      <button class="tilemode" data-mini="match"><span class="ti">⏱️</span><span class="tn">Combinar</span><span class="ts">Pares contra reloj</span></button>
+    </div>
+    <label>🏛️ Biblioteca de la plataforma</label>
     <div id="plat-sets"></div>
-    <p class="small">Sets compartidos por otros jugadores: pega su código en «Mis sets» para importarlos a tu biblioteca. Todo el contenido es propio, basado en los temarios oficiales.</p>
-    <label style="margin-top:18px">Tus materiales</label>
-    <button class="ghost" id="btn-sets">📚 Mis sets de estudio (crear y editar)</button>
+    <p class="small">Fuente: temarios oficiales CENEVAL y UNAM.</p>
+    <button class="ghost" id="btn-sets">📚 Mis sets (crear y editar)</button>
     <button class="ghost" id="btn-minis-home">⬅️ Volver</button>
   </div>
 
@@ -581,10 +653,10 @@
 <script>
 "use strict";
 /* =================== Constantes y utilidades =================== */
-const APP_VERSION = "2.4.0";
+const APP_VERSION = "2.5.0";
 const PREFIX = "dueloestudio-";
 const TOPICS = ["De todo un poco","Matemáticas","Física","Química","Español y ortografía","Comprensión lectora y literatura","Inglés"];
-const TOPIC_COLORS = {"Matemáticas":"#2563eb","Física":"#7c3aed","Química":"#16a34a","Español y ortografía":"#ea580c","Comprensión lectora y literatura":"#db2777","Inglés":"#0891b2","De todo un poco":"#475569","Mi set":"#b45309"};
+const TOPIC_COLORS = {"Matemáticas":"#2563eb","Física":"#0d9488","Química":"#16a34a","Español y ortografía":"#ea580c","Comprensión lectora y literatura":"#db2777","Inglés":"#0891b2","De todo un poco":"#475569","Mi set":"#b45309"};
 const ROUND_Q = 8, QTIME = 30, MAX_PLAYERS = 8;
 const $ = id => document.getElementById(id);
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
@@ -882,7 +954,7 @@ function applyTheme(){
 }
 function paintHudMascot(){
   const hm = $("hud-mascot"); if(!hm) return;
-  hm.innerHTML = mascotSVG("normal", 36, "#8b5cf6", accFor(loadProfile()));
+  hm.innerHTML = mascotSVG("normal", 36, "#0ea5e9", accFor(loadProfile()));
 }
 
 function renderProfile(){
@@ -892,10 +964,10 @@ function renderProfile(){
   if(inp && inp.value.trim()){ p.name = inp.value.trim(); saveProfile(p); }
   else if(inp && p.name && !inp.value) inp.value = p.name;
   const ri = rankOf(p.xp), R = RANKS[ri], next = RANKS[ri+1];
-  let h = '<div class="prof-head"><span class="prof-em">' + R.e + '</span><div><div class="prof-rank">' + R.e + " " + esc(R.n) + '</div><div class="prof-sub">Nivel de jugador ' + (ri+1) + " · " + p.xp + ' XP · Título: «' + RANK_TITLES[ri] + "» · tu progreso se guarda en este teléfono</div></div></div>";
+  let h = '<div class="prof-head"><span class="prof-em">' + R.e + '</span><div><div class="prof-rank">' + R.e + " " + esc(R.n) + '</div><div class="prof-sub">' + p.xp + ' XP · Título: «' + RANK_TITLES[ri] + "»</div></div></div>";
   if(next){
     const pct = Math.min(100, Math.round((p.xp - R.xp) / (next.xp - R.xp) * 100));
-    h += '<div class="prog"><div class="progfill" style="width:' + pct + '%"></div></div><div class="prof-sub">Te faltan <b>' + (next.xp - p.xp) + " XP</b> para " + next.e + " " + next.n + " — sigue jugando a tu ritmo, aunque tu amigo no esté. 💪</div>";
+    h += '<div class="prog"><div class="progfill" style="width:' + pct + '%"></div></div><div class="prof-sub">Te faltan <b>' + (next.xp - p.xp) + " XP</b> para " + next.e + " " + next.n + "</div>";
   } else {
     h += '<div class="prof-sub">👑 ¡Rango máximo! Eres la Leyenda del examen.</div>';
   }
@@ -906,20 +978,11 @@ function renderProfile(){
     h += '<span class="crown' + (has ? " got" : "") + '">' + (has ? "👑 " : "🔒 ") + esc(t.split(" ")[0]) + " <small>" + T.ok + "/" + CROWN_OK + "</small></span>";
   });
   h += "</div>";
-  h += '<div class="prof-stats">🎮 Partidas: ' + p.games + " · 🏆 Ganadas: " + p.wins + " · ⭐ Mejor puntaje: " + p.best + "</div>";
-  const rkH = loadRanked(), rkDiH = rkDivOf(rkH.pr), rkDH = RANKED_DIVS[rkDiH];
-  h += '<div class="prof-stats">🏆 <b>Ranked</b> · ' + seasonNameOf(rkH.season) + ": " + rkDH.e + " " + rkDH.n + " · " + rkH.pr + " PR · racha " + rkH.streak + " 🔥 (detalle y skins en tu Perfil)</div>";
-  const rows = TOPICS.slice(1).filter(t=> p.topics[t] && p.topics[t].tot > 0);
-  if(rows.length){
-    h += '<div class="prof-dom">' + rows.map(t=>{ const T = p.topics[t]; return '<div class="domrow"><span>' + esc(t) + '</span><b>' + Math.round(T.ok / T.tot * 100) + "%</b></div>"; }).join("") + "</div>";
-  }
-  const got = awardsOf(p).filter(a=> a.got).length;
-  h += '<div class="rowline" style="margin-top:8px"><button class="btn small ghost" onclick="toggleMute()">' + (SND.muted ? "🔇 Sonido: apagado" : "🔊 Sonido: encendido") + '</button><span class="chip">🏆 Premios: ' + got + "/" + AWARDS.length + " (en tu Perfil)</span></div>";
+  h += '<div class="prof-stats">🎮 ' + p.games + " partidas · 🏆 " + p.wins + " ganadas · ⭐ mejor: " + p.best + "</div>";
   box.innerHTML = h;
   box.classList.remove("hidden");
   paintHudMascot();
 }
-
 /* =================== DIFICULTAD PROGRESIVA (v2.1) ===================
    Dentro de cada ronda la dificultad escala: abre fácil, sube a media y
    cierra difícil. Un jugador de rango alto arranca más arriba. En partidas
@@ -1129,7 +1192,7 @@ let AI = null;
 function buildSoloScreen(){
   const chips = $("solo-chips"); chips.innerHTML = "";
   TOPICS.forEach(t=>{
-    const b = document.createElement("button"); b.className = "chip" + (soloSource.kind==="bank" && soloSource.topic===t ? " sel" : ""); b.textContent = t;
+    const b = document.createElement("button"); b.className = "chip" + (soloSource.kind==="bank" && soloSource.topic===t ? " sel" : ""); b.textContent = t === "De todo un poco" ? "De todo" : t.split(" ")[0];
     b.onclick = ()=>{ soloSource = {kind:"bank", topic:t}; buildSoloScreen(); };
     chips.appendChild(b);
   });
@@ -1144,7 +1207,7 @@ function buildSoloScreen(){
     const locked = idx > prog.unlocked;
     const won = !!prog.wins[idx];
     const d = document.createElement("div"); d.className = "lvl" + (locked ? " lock" : "");
-    d.innerHTML = '<div class="em">' + (locked ? "🔒" : L.emoji) + '</div><div style="flex:1"><b>Nivel ' + (idx+1) + ": " + esc(L.name) + "</b>" + (won ? " ✅" : "") + '<br><span style="color:#94a3b8;font-size:14px">' + esc(L.desc) + "</span></div>";
+    d.innerHTML = '<div class="em">' + (locked ? "🔒" : L.emoji) + '</div><div style="flex:1"><b>' + (idx+1) + " · " + esc(L.name) + "</b>" + (won ? " ✅" : "") + '<br><span class="lvldesc" style="color:#64748b;font-size:13px">' + esc(L.desc) + "</span></div>";
     const btn = document.createElement("button"); btn.className = "small green"; btn.textContent = locked ? "Bloqueado" : "▶️ Jugar"; btn.disabled = locked;
     btn.onclick = ()=> startAI(idx);
     d.appendChild(btn); lv.appendChild(d);
@@ -1241,6 +1304,7 @@ function aiEnd(){
   show("scr-end");
 }
 $("btn-solo").onclick = ()=>{ buildSoloScreen(); show("scr-solo"); };
+$("btn-join-tile").onclick = ()=>{ const jb = $("join-box"); jb.classList.toggle("hidden"); if(!jb.classList.contains("hidden")){ const ic = $("inp-code"); if(ic) ic.focus(); } };
 $("btn-solo-home").onclick = ()=> show("scr-home");
 $("btn-again").onclick = ()=>{ if(AI) startAI(AI.levelIdx); };
 $("btn-levelup").onclick = ()=>{ if(AI) startAI(Math.min(AI.levelIdx+1, AI_LEVELS.length-1)); };
@@ -2150,7 +2214,7 @@ function catIcon(t){ return CATICONS[t] || ""; }
    Personajes propios del juego: frijolitos con identidad de estudio.
    mood: normal · happy · cheer · oops. acc: bata · gorra · matraz · libro · esteto · lentes · birrete · corona */
 function mascotSVG(mood, size, color, acc){
-  size = size || 54; color = color || "#8b5cf6"; acc = acc || "bata";
+  size = size || 54; color = color || "#0ea5e9"; acc = acc || "bata";
   const eyes = mood === "cheer"
     ? '<path d="M33 44 l3.5 -6 3.5 6 -6 -2.5z M60 44 l3.5 -6 3.5 6 -6 -2.5z" fill="#facc15" stroke="#1f2937" stroke-width="1.6"/>'
     : '<circle cx="38" cy="42" r="4.2" fill="#1f2937"/><circle cx="62" cy="42" r="4.2" fill="#1f2937"/><circle cx="39.5" cy="40.5" r="1.4" fill="#fff"/><circle cx="63.5" cy="40.5" r="1.4" fill="#fff"/>';
@@ -2179,14 +2243,14 @@ const MASCOT_GOOD = ["¡Esooo! 🎉","¡Correcta! Así se hace 💪","¡Muy bien
 const MASCOT_BAD = ["¡Casi! Esa era de las tramposas 😅","No pasa nada: lee el porqué, ahí está el truco 💡","¡Por poquito! La próxima es tuya","Esa confunde a cualquiera. A la siguiente 💪"];
 function setMascot(mood, text){
   const box = $("q-mascot"); if(!box) return;
-  box.innerHTML = mascotSVG(mood, 52, "#8b5cf6", accFor(loadProfile())) + '<div class="bubble">' + esc(text || "") + "</div>";
+  box.innerHTML = mascotSVG(mood, 52, "#0ea5e9", accFor(loadProfile())) + '<div class="bubble">' + esc(text || "") + "</div>";
 }
 function fillMascotLines(){
   document.querySelectorAll("[data-mascot]").forEach(el=>{
-    el.innerHTML = mascotSVG("normal", 44, "#8b5cf6", accFor(loadProfile())) + '<div class="bubble">' + esc(el.dataset.mascot) + "</div>";
+    el.innerHTML = mascotSVG("normal", 44, "#0ea5e9", accFor(loadProfile())) + '<div class="bubble">' + esc(el.dataset.mascot) + "</div>";
   });
   const em = $("end-mascot");
-  if(em) em.innerHTML = mascotSVG("cheer", 56, "#8b5cf6", accFor(loadProfile())) + '<div class="bubble">¡Partida terminada! Cada ronda te acerca a tu meta 🎯</div>';
+  if(em) em.innerHTML = mascotSVG("cheer", 56, "#0ea5e9", accFor(loadProfile())) + '<div class="bubble">¡Partida terminada! Cada ronda te acerca a tu meta 🎯</div>';
 }
 
 /* =================== AUDIO WebAudio (sin archivos, $0) =================== */
@@ -2243,7 +2307,7 @@ if(document.addEventListener){
 /* =================== CONFETI LIGERO =================== */
 function confettiBurst(){
   try{
-    const colors = ["#e21b3c","#1368ce","#d89e00","#26890c","#7c3aed","#facc15"];
+    const colors = ["#e21b3c","#1368ce","#d89e00","#26890c","#0d9488","#facc15"];
     for(let i = 0; i < 26; i++){
       const d = document.createElement("div"); d.className = "confetto";
       d.style.left = Math.random() * 100 + "vw";
@@ -2388,67 +2452,75 @@ function renderHomeExtras(){
   const phrase = !p.games ? "¡Hola! Soy tu guía. Toca JUGAR y arranca tu primera partida 🎮"
     : (ob && ob.focus && ob.focus !== "De todo un poco") ? "Hoy reforzamos " + ob.focus + ". ¡Tú puedes! 💪"
     : "Vas en " + RANKS[rankOf(p.xp)].e + " " + RANKS[rankOf(p.xp)].n + ". ¡A por el siguiente rango! 🚀";
-  h += '<div class="mascotline">' + mascotSVG("happy", 56, "#8b5cf6", accFor(p)) + '<div class="bubble">' + esc(phrase) + '</div><div style="display:flex;gap:2px">' + mascotSVG("normal", 34, "#3b82f6", "gorra") + mascotSVG("normal", 34, "#22c55e", "matraz") + mascotSVG("normal", 34, "#ec4899", "libro") + "</div></div>";
-  if(ob) h += '<p class="status" style="text-align:left;padding:4px 0">🎯 Tu meta: <b>' + esc(obLabel(ob.exam)) + "</b>" + (ob.focus ? " · Refuerzo: <b>" + esc(ob.focus) + "</b>" : "") + "</p>";
+  h += '<div class="mascotline">' + mascotSVG("happy", 60, "#0ea5e9", accFor(p)) + '<div class="bubble">' + esc(phrase) + "</div></div>";
   const method = ob && ob.method;
-  if(method === "tarjetas") h += '<button class="orange" id="cont-cards">🃏 Tu método: Tarjetas → practica con fichas de ' + esc((ob && ob.focus) || "De todo un poco") + "</button>";
-  else if(method === "competir") h += '<button class="green" id="cont-sala">🏆 Tu método: Competir → duelo y grupo en vivo (o reta a la IA en Jugar)</button>';
-  else if(method === "rapidas") h += '<button class="purple" id="cont-ia">⚡ Tu método: Preguntas rápidas → contra la IA · Nivel ' + (nextLvl + 1) + " " + L.emoji + " " + esc(L.name) + "</button>";
-  else if(ob && ob.style === "amigos") h += '<button class="green" id="cont-sala">👥 Recomendado para ti: juega con amigos en vivo</button>';
-  else h += '<button class="purple" id="cont-ia">🤖 ' + (ob ? "Recomendado para ti: " : "Sigue tu carrera: ") + "contra la IA · Nivel " + (nextLvl + 1) + " " + L.emoji + " " + esc(L.name) + (prog.wins[nextLvl] ? " (revancha)" : "") + "</button>";
-  h += '<button class="ghost" id="cont-learn">📚 Aprender: ' + esc((ob && ob.focus) || "De todo un poco") + "</button>";
+  if(method === "tarjetas") h += '<button class="orange" id="cont-cards">🃏 Continúa: tarjetas de ' + esc(((ob && ob.focus) || "De todo").split(" ")[0]) + "</button>";
+  else if(method === "competir") h += '<button class="green" id="cont-sala">🏆 Continúa: compite en vivo</button>';
+  else if(method === "rapidas") h += '<button class="purple" id="cont-ia">⚡ Continúa: IA · Niv. ' + (nextLvl + 1) + " " + L.emoji + " " + esc(L.name) + "</button>";
+  else if(ob && ob.style === "amigos") h += '<button class="green" id="cont-sala">👥 Continúa: juega con amigos</button>';
+  else h += '<button class="purple" id="cont-ia">🤖 Continúa: IA · Niv. ' + (nextLvl + 1) + " " + L.emoji + " " + esc(L.name) + (prog.wins[nextLvl] ? " (revancha)" : "") + "</button>";
   box.innerHTML = h;
   const bIA = $("cont-ia"); if(bIA) bIA.onclick = ()=>{ buildSoloScreen(); show("scr-solo"); };
   const bSala = $("cont-sala"); if(bSala) bSala.onclick = ()=> show("scr-play");
   const bC = $("cont-cards"); if(bC) bC.onclick = ()=>{ if(ob && ob.focus) learnSource = {kind:"bank", topic: ob.focus}; buildLearnSource(); show("scr-minis"); };
-  const bL = $("cont-learn"); if(bL) bL.onclick = ()=>{ if(ob && ob.focus) learnSource = {kind:"bank", topic: ob.focus}; buildLearnSource(); show("scr-minis"); };
 }
 function renderProfileFull(){
   const box = $("profile-full"); if(!box) return;
+  const prevTab = box.querySelector ? box.querySelector("[data-pf].sel") : null;
+  const view = prevTab ? prevTab.dataset.pf : "rangos";
   const p = loadProfile();
   const ri = rankOf(p.xp), R = RANKS[ri], next = RANKS[ri + 1];
-  let h = '<div class="prof" style="margin-top:0"><div class="prof-head"><span class="prof-em">' + R.e + '</span><div><div class="prof-rank">' + R.e + " " + esc(R.n) + '</div><div class="prof-sub">Nivel de jugador ' + (ri + 1) + " de " + RANKS.length + " · " + p.xp + " XP</div></div></div>";
-  if(next) h += '<div class="prog"><div class="progfill" style="width:' + Math.min(100, Math.round((p.xp - R.xp) / (next.xp - R.xp) * 100)) + '%"></div></div><div class="prof-sub">Te faltan <b>' + (next.xp - p.xp) + " XP</b> para " + next.e + " " + next.n + "</div>";
-  else h += '<div class="prof-sub">👑 ¡Rango máximo!</div>';
-  h += '<div class="prof-stats">🎮 Partidas: ' + p.games + " · 🏆 Ganadas: " + p.wins + " · ⭐ Mejor puntaje: " + p.best + "</div>";
-  h += '<label>👑 Coronas por categoría (10 aciertos acumulados de cada tema)</label><div class="crowns">';
-  TOPICS.slice(1).forEach(t=>{ const T = p.topics[t] || {ok:0, tot:0}; const has = T.ok >= CROWN_OK; h += '<span class="crown' + (has ? " got" : "") + '">' + catIcon(t) + (has ? "👑 " : "🔒 ") + esc(t.split(" ")[0]) + " <small>" + T.ok + "/" + CROWN_OK + "</small></span>"; });
-  h += "</div>";
-  const rows = TOPICS.slice(1).filter(t=> p.topics[t] && p.topics[t].tot > 0);
-  if(rows.length) h += '<label>📊 Tu dominio por tema</label><div class="prof-dom">' + rows.map(t=>{ const T = p.topics[t]; return '<div class="domrow"><span>' + catIcon(t) + esc(t) + '</span><b>' + Math.round(T.ok / T.tot * 100) + "%</b></div>"; }).join("") + "</div>";
-  h += "</div>";
   const rk = loadRanked(), rkDi = rkDivOf(rk.pr), rkD = RANKED_DIVS[rkDi], rkNext = RANKED_DIVS[rkDi + 1], rkBest = rkBestEver(rk);
-  h += '<label>🏆 Ranked por temporada (separado de tu Experiencia, como en los juegos ranked)</label>';
-  h += '<div class="tworanks"><div class="rankbox"><div class="re">' + R.e + '</div><div class="rn">' + esc(R.n) + '</div><div class="rs">⭐ Experiencia permanente<br>' + p.xp + ' XP · nunca baja</div></div>' +
-    '<div class="rankbox ranked"><div class="re">' + rkD.e + '</div><div class="rn">' + esc(rkD.n) + '</div><div class="rs">🏆 Ranked · ' + seasonNameOf(rk.season) + '<br><b>' + rk.pr + ' PR</b>' + (rkNext ? ' · te faltan ' + (rkNext.pr - rk.pr) + ' para ' + rkNext.e + ' ' + rkNext.n : ' · ¡división máxima!') + '</div></div></div>';
-  if(rkNext) h += '<div class="prog"><div class="progfill" style="width:' + Math.min(100, Math.round((rk.pr - rkD.pr) / (rkNext.pr - rkD.pr) * 100)) + '%"></div></div>';
-  h += '<div class="prof-stats">Esta temporada: 🎮 ' + rk.games + ' ranked · ✅ ' + rk.wins + ' ganadas · ❌ ' + rk.losses + ' perdidas · 🤝 ' + rk.draws + ' empates · 🚪 ' + rk.abandons + ' abandonos · 🔥 mejor racha: ' + rk.bestStreak + ' victorias</div>';
-  h += '<div class="prof-stats">📜 Tu mejor registro: <b>' + esc(rkBest.div) + '</b> (' + rkBest.pr + ' PR)' + (rkBest.season ? ' · ' + seasonNameOf(rkBest.season) : '') + '. Al cambiar el mes, los PR vuelven a 0, tu mejor división queda guardada y si cerraste en 🥇 Oro o más, ganas premio de temporada.</div>';
-  if(rk.seasonPrize) h += '<div class="prof-stats">🎁 Premio de la temporada pasada: cerraste en ' + rk.seasonPrize.emoji + ' ' + esc(rk.seasonPrize.div) + ' (' + seasonNameOf(rk.seasonPrize.season) + '). ¡A repetirlo esta temporada!</div>';
-  h += '<p class="status">Reglas ranked: ganar <b>+25 PR</b> · perder <b>−15</b> · empate <b>+5</b> · abandonar <b>−40</b> · racha de 3+ victorias paga <b>×1.5</b>. Ranked se juega contra la IA en niveles altos (🩺/👑) y en salas en vivo cuando el anfitrión activa «🏆 Ranked».</p>';
-  const prog = aiProgress();
-  h += '<p class="status">🤖 Contra la IA: llevas desbloqueado hasta el nivel ' + (prog.unlocked + 1) + " de " + AI_LEVELS.length + ".</p>";
-  h += '<label>🏆 Mis premios (insignias y desbloqueables de la mascota)</label><div class="crowns">';
-  awardsOf(p).forEach(a=>{ h += '<span class="crown' + (a.got ? " got" : "") + '">' + (a.got ? a.e + " " : "🔒 ") + esc(a.n) + " <small>" + esc(a.d) + "</small></span>"; });
-  h += "</div>";
-  h += '<p class="status">🎩 Tu mascota hoy trae: <b>' + ({bata:"su bata de guía", gorra:"gorra de interno", esteto:"estetoscopio (¡primera corona!)", birrete:"birrete (3 coronas)", lentes:"lentes de especialista", corona:"¡la corona de Leyenda!"}[accFor(p)] || "su bata") + '</b> · Título actual: «' + RANK_TITLES[ri] + "»</p>";
   const skNow = loadSkin();
-  h += '<label>🎩 Skin de tu mascota — elige entre tus premios desbloqueados (se ve en el HUD y en las partidas)</label><div class="crowns">';
-  h += '<span class="crown skinchip' + (skNow.acc === "auto" ? " got" : "") + '" data-skinacc="auto">✨ Automática (según tu avance)</span>';
-  awardsOf(p).forEach(a=>{ if(!AWARD_ACC[a.id]) return; h += '<span class="crown skinchip' + (a.got ? " got" : "") + (skNow.acc === a.id ? " sel" : "") + '"' + (a.got ? ' data-skinacc="' + a.id + '"' : "") + '>' + (a.got ? a.e + " " : "🔒 ") + esc(a.n) + '</span>'; });
-  h += "</div>";
-  h += '<label>🎨 Tema de color de la app — se desbloquea con tu división ranked</label><div class="crowns">';
-  RANKED_THEMES.forEach(t=>{ const un = rkDi >= t.need; h += '<span class="crown skinchip' + (un ? " got" : "") + (skNow.theme === t.id ? " sel" : "") + '"' + (un ? ' data-skinth="' + t.id + '"' : "") + '>' + (un ? "" : "🔒 ") + esc(t.n) + '</span>'; });
-  h += "</div>";
-  h += '<button class="ghost" onclick="toggleMute()">' + (SND.muted ? "🔇 Sonido: apagado (toca para encender)" : "🔊 Sonido: encendido (toca para apagar)") + "</button>";
+  /* ---------- Sub-vista RANGOS ---------- */
+  let rg = '<div class="prof" style="margin-top:0"><div class="prof-head"><span class="prof-em">' + R.e + '</span><div><div class="prof-rank">' + R.e + " " + esc(R.n) + '</div><div class="prof-sub">Nivel ' + (ri + 1) + " de " + RANKS.length + " · " + p.xp + " XP · 🎮 " + p.games + " · 🏆 " + p.wins + " · ⭐ " + p.best + "</div></div></div>";
+  if(next) rg += '<div class="prog"><div class="progfill" style="width:' + Math.min(100, Math.round((p.xp - R.xp) / (next.xp - R.xp) * 100)) + '%"></div></div><div class="prof-sub">Te faltan <b>' + (next.xp - p.xp) + " XP</b> para " + next.e + " " + next.n + "</div>";
+  else rg += '<div class="prof-sub">👑 ¡Rango máximo!</div>';
+  rg += "</div>";
+  rg += '<label>🏆 Ranked por temporada</label>';
+  rg += '<div class="tworanks"><div class="rankbox"><div class="re">' + R.e + '</div><div class="rn">' + esc(R.n) + '</div><div class="rs">⭐ ' + p.xp + ' XP · nunca baja</div></div>' +
+    '<div class="rankbox ranked"><div class="re">' + rkD.e + '</div><div class="rn">' + esc(rkD.n) + '</div><div class="rs">🏆 ' + rk.pr + ' PR' + (rkNext ? ' · faltan ' + (rkNext.pr - rk.pr) + ' → ' + rkNext.e : ' · ¡máxima!') + '</div></div></div>';
+  if(rkNext) rg += '<div class="prog"><div class="progfill" style="width:' + Math.min(100, Math.round((rk.pr - rkD.pr) / (rkNext.pr - rkD.pr) * 100)) + '%"></div></div>';
+  rg += '<div class="prof-stats">🏆 ' + seasonNameOf(rk.season).replace("Temporada ", "") + ': 🎮 ' + rk.games + ' ✅ ' + rk.wins + ' ❌ ' + rk.losses + ' 🤝 ' + rk.draws + ' 🚪 ' + rk.abandons + ' 🔥 ' + rk.bestStreak + '<br>📜 Mejor: <b>' + esc(rkBest.div) + '</b> (' + rkBest.pr + ' PR) · Al cerrar el mes, PR a 0; Oro+ = premio 🎁' + (rk.seasonPrize ? ' · 🎁 Oro pasado ✓' : '') + '</div>';
+  rg += '<p class="status rk-rules">Reglas: ganar +25 · perder −15 · empate +5 · abandonar −40 · racha ×1.5</p>';
+  /* ---------- Sub-vista CORONAS ---------- */
+  let co = '<label>👑 Coronas por categoría (10 aciertos de cada tema)</label><div class="crowns">';
+  TOPICS.slice(1).forEach(t=>{ const T = p.topics[t] || {ok:0, tot:0}; const has = T.ok >= CROWN_OK; co += '<span class="crown' + (has ? " got" : "") + '">' + catIcon(t) + (has ? "👑 " : "🔒 ") + esc(t.split(" ")[0]) + " <small>" + T.ok + "/" + CROWN_OK + "</small></span>"; });
+  co += "</div>";
+  const rows = TOPICS.slice(1).filter(t=> p.topics[t] && p.topics[t].tot > 0);
+  if(rows.length) co += '<label>📊 Tu dominio por tema</label><div class="prof-dom">' + rows.map(t=>{ const T = p.topics[t]; return '<div class="domrow"><span>' + catIcon(t) + esc(t) + '</span><b>' + Math.round(T.ok / T.tot * 100) + "%</b></div>"; }).join("") + "</div>";
+  else co += '<p class="status">Juega tu primera partida y aquí verás tu dominio por tema 📊</p>';
+  /* ---------- Sub-vista PREMIOS ---------- */
+  let pr = '<label>🏆 Mis premios</label><div class="awardgrid">';
+  awardsOf(p).forEach(a=>{ pr += '<span class="award' + (a.got ? " got" : "") + '"><b>' + (a.got ? a.e + " " : "🔒 ") + esc(a.n) + '</b><small class="adesc">' + esc(a.d) + "</small></span>"; });
+  pr += "</div>";
+  pr += '<p class="status">🎩 ' + ({bata:"bata", gorra:"gorra", esteto:"estetoscopio", birrete:"birrete", lentes:"lentes", corona:"corona 👑"}[accFor(p)] || "bata") + ' · «' + RANK_TITLES[ri] + "»</p>";
+  pr += '<label>🎩 Skin de tu mascota — toca para ponérsela</label><div class="crowns">';
+  pr += '<span class="crown skinchip' + (skNow.acc === "auto" ? " got" : "") + '" data-skinacc="auto">✨ Automática</span>';
+  awardsOf(p).forEach(a=>{ if(!AWARD_ACC[a.id]) return; pr += '<span class="crown skinchip' + (a.got ? " got" : "") + (skNow.acc === a.id ? " sel" : "") + '"' + (a.got ? ' data-skinacc="' + a.id + '"' : "") + '>' + (a.got ? a.e + " " : "🔒 ") + esc(a.n) + '</span>'; });
+  pr += "</div>";
+  /* ---------- Sub-vista AJUSTES ---------- */
+  let aj = '<label>🎨 Tema de color — se desbloquea con tu división ranked</label><div class="crowns">';
+  RANKED_THEMES.forEach(t=>{ const un = rkDi >= t.need; aj += '<span class="crown skinchip' + (un ? " got" : "") + (skNow.theme === t.id ? " sel" : "") + '"' + (un ? ' data-skinth="' + t.id + '"' : "") + '>' + (un ? "" : "🔒 ") + esc(t.n) + '</span>'; });
+  aj += "</div>";
+  aj += '<button class="ghost" onclick="toggleMute()">' + (SND.muted ? "🔇 Sonido: apagado (toca para encender)" : "🔊 Sonido: encendido (toca para apagar)") + "</button>";
   if(p.onboarding){
     const mLbl = (OB_METHODS.find(m=> m[0] === p.onboarding.method) || [null,"🔀 Mixto: de todo"])[1];
-    h += '<p class="status">🎯 Tu encuesta: <b>' + esc(obLabel(p.onboarding.exam)) + "</b> · método: <b>" + esc(mLbl) + "</b> · estilo: <b>" + esc(p.onboarding.style) + "</b> · refuerzo: <b>" + esc(p.onboarding.focus || "—") + '</b></p><button class="ghost" id="btn-ob-change">✏️ Cambiar mis respuestas</button>';
+    aj += '<p class="status">🎯 Tu encuesta: <b>' + esc(obLabel(p.onboarding.exam)) + "</b> · método: <b>" + esc(mLbl) + "</b> · estilo: <b>" + esc(p.onboarding.style) + "</b> · refuerzo: <b>" + esc(p.onboarding.focus || "—") + '</b></p><button class="ghost" id="btn-ob-change">✏️ Cambiar mis respuestas</button>';
   } else {
-    h += '<button class="ghost" id="btn-ob-change">🎯 Hacer la encuesta inicial</button>';
+    aj += '<button class="ghost" id="btn-ob-change">🎯 Hacer la encuesta inicial</button>';
   }
+  /* ---------- Ensamble con pestañas ---------- */
+  const TABS = [["rangos","🏆 Rangos"],["coronas","👑 Coronas"],["premios","🎁 Premios"],["ajustes","⚙️ Ajustes"]];
+  const VIEWS = { rangos: rg, coronas: co, premios: pr, ajustes: aj };
+  let h = '<div class="pftabs">' + TABS.map(t=> '<button class="chip' + (view === t[0] ? " sel" : "") + '" data-pf="' + t[0] + '">' + t[1] + "</button>").join("") + "</div>";
+  TABS.forEach(t=>{ h += '<div data-pfv="' + t[0] + '"' + (view !== t[0] ? ' class="hidden"' : "") + ">" + VIEWS[t[0]] + "</div>"; });
   box.innerHTML = h;
   if(box.querySelectorAll){
+    box.querySelectorAll("[data-pf]").forEach(el=> el.onclick = ()=>{
+      box.querySelectorAll("[data-pf]").forEach(x=> x.classList.toggle("sel", x === el));
+      box.querySelectorAll("[data-pfv]").forEach(v=> v.classList.toggle("hidden", v.dataset.pfv !== el.dataset.pf));
+    });
     box.querySelectorAll("[data-skinacc]").forEach(el=> el.onclick = ()=>{
       const sk = loadSkin(); sk.acc = el.dataset.skinacc; saveSkin(sk);
       fillMascotLines(); renderProfileFull(); renderProfile();
@@ -2462,7 +2534,6 @@ function renderProfileFull(){
   }
   const b = $("btn-ob-change"); if(b) b.onclick = ()=> startOnboarding();
 }
-
 /* =================== APRENDER: una sola fuente + biblioteca =================== */
 let learnSource = {kind:"bank", topic:"De todo un poco"};
 const PLAT_SOURCE = "Temarios oficiales CENEVAL EXANI-II y UNAM (temas comunes)";
@@ -2471,14 +2542,14 @@ function platSets(){
 }
 function renderPlatSets(){
   const box = $("plat-sets"); if(!box) return;
-  box.innerHTML = platSets().map((s, i)=> '<div class="setrow"><div class="grow"><div class="nm">' + catIcon(s.topic) + esc(s.name) + '</div><div class="ds">🏛️ Set de la plataforma · ' + s.pairs + " fichas · " + s.qs + " reactivos · Fuente: " + PLAT_SOURCE + '</div></div><button class="iconbtn" data-plat="' + i + '">▶️</button></div>').join("");
+  box.innerHTML = '<div class="platgrid">' + platSets().map((s, i)=> '<button class="plattile" data-plat="' + i + '"><span class="pn">' + catIcon(s.topic) + esc(s.topic.split(" ")[0]) + '<span class="pc">' + s.pairs + " fichas · " + s.qs + " preguntas</span></span><span>▶️</span></button>").join("") + "</div>";
   if(box.querySelectorAll) box.querySelectorAll("[data-plat]").forEach(b=> b.onclick = ()=>{ const s = platSets()[+b.dataset.plat]; learnSource = {kind:"bank", topic: s.topic}; buildLearnSource(); toast("Fuente lista: " + s.name + " · elige el juego 👇"); });
 }
 function buildLearnSource(){
   const bank = $("learn-bank-chips"); if(!bank) return;
   bank.innerHTML = "";
   TOPICS.forEach(t=>{
-    const b = document.createElement("button"); b.className = "chip" + (learnSource.kind==="bank" && learnSource.topic===t ? " sel" : ""); b.innerHTML = catIcon(t) + esc(t);
+    const b = document.createElement("button"); b.className = "chip" + (learnSource.kind==="bank" && learnSource.topic===t ? " sel" : ""); b.innerHTML = catIcon(t) + esc(t === "De todo un poco" ? "De todo" : t.split(" ")[0]);
     b.onclick = ()=>{ learnSource = {kind:"bank", topic:t}; buildLearnSource(); };
     bank.appendChild(b);
   });

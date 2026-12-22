@@ -45,6 +45,16 @@ Juego web de estudio **solo y con amigos en vivo**, que combina lo mejor de Quiz
 - **🎩 Skins locales:** en el Perfil eliges qué premio desbloqueado lleva puesto tu mascota (gorra, estetoscopio, birrete, lentes, corona…; la elección se guarda, se ve en el HUD y en las partidas) y el **tema de color** de la app: 🟣 Clásico (libre) · 🟡 Dorado (división Oro) · 🔷 Cristal (división Diamante). Todo local y cosmético, nada monetario.
 - **Fase 2 (diseñada, no incluida):** cuentas con Google/correo, ranked con autoridad de servidor, chat persistente e intercambio de skins requieren servidor; esta versión es 100% local y gratis a propósito.
 
+## v2.5.0 — Corrección visual: colores claros y vivos, cero scroll
+- **🎨 Paleta clara y viva (fuera el morado y los fondos oscuros):** fondo degradado pastel cielo→menta→sol; tarjetas blancas; primarios vivos — azul cielo `#38bdf8`, amarillo sol `#facc15`, coral `#fb7185`, verde menta `#34d399`, naranja `#fb923c` — cada modo con su color; texto gris oscuro sobre claro. Temas Dorado y Cristal aclarados a la misma línea (sin fondos oscuros). Mascota, botones chunky 3D, ruleta, icono y colores del manifiesto PWA recoloreados. Los 4 botones Kahoot conservan sus colores de siempre.
+- **📏 Cero scroll en uso normal:** cada pantalla cabe COMPLETA sin scroll interno en alturas de 667 a 932 px (verificado por medición en navegador a 390 px de ancho): las 4 pestañas, las 4 sub-vistas de Perfil, Solo, Ruleta, Tarjetas y la tarjeta de partida (pregunta y retroalimentación). Densidad reducida: textos mínimos (nombre + qué hace en 3–5 palabras), rejillas de tiles, chips compactos.
+- **🏠 Inicio simple:** HUD de una línea, nombre compacto junto a la mascota, UN botón enorme **▶ JUGAR**, un solo botón «Continúa» y la tarjeta de perfil compacta (rango/XP/coronas; el detalle vive en Perfil).
+- **🎮 Jugar en rejilla 2×2 de tiles** (Contra la IA · Clásico ruleta · Crear sala · Unirme a sala — este último despliega el campo de código en el mismo tile).
+- **📚 Aprender compacto:** los 3 minijuegos en una fila de tiles, chips de tema cortos y la biblioteca de la plataforma en rejilla de tiles.
+- **👤 Perfil en 4 sub-vistas con chips:** 🏆 Rangos · 👑 Coronas · 🎁 Premios · ⚙️ Ajustes (XP/ranked/temporada en Rangos; dominio y coronas en Coronas; premios y skins en Premios; sonido, temas, encuesta y reinicio en Ajustes). Cada sub-vista cabe sin scroll.
+- **Pantallas muy cortas (≤740 px y ≤700 px):** se ocultan subtítulos y descripciones largas, la mascota y las coronas se compactan y las descripciones de premios se esconden (quedan nombre y emoji); ninguna función desaparece. El scroll interno queda solo para listas impredecibles (sets importados muy largos).
+- **Solo presentación:** lógica, sistemas (XP, ranked, chat, sets, encuesta, premios, skins) y claves de localStorage intactos; la suite de lógica sigue pasando 44/44.
+
 ## Cómo anexar contenido nuevo
 - **Reactivos del banco:** agrega objetos a `BANK` en `questions.js` (tema, pregunta, opciones, índice de correcta, explicación, tip, y `d` = dificultad 1/2/3; `slow`/`fast` opcionales en mate/física).
 - **Pares para minijuegos:** agrega objetos `{t, term, def}` a `PAIRS` en `pairs.js`.
